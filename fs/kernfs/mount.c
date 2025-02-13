@@ -137,8 +137,14 @@ static struct dentry *kernfs_fh_to_parent(struct super_block *sb,
 static struct dentry *kernfs_get_parent_dentry(struct dentry *child)
 {
 	struct kernfs_node *kn = kernfs_dentry_node(child);
+	struct kernfs_root *root = kernfs_root(kn);
+	struct inode *inode;
 
-	return d_obtain_alias(kernfs_get_inode(child->d_sb, kn->parent));
+	down_read(kernfs_rwsem(root));
+	inode = kernfs_get_inode(child->d_sb, kn->parent);
+	up_read(kernfs_rwsem(root));
+
+	return d_obtain_alias(inode);
 }
 
 static const struct export_operations kernfs_export_ops = {
