@@ -43,6 +43,8 @@ parts:
   # Trimming any modules we know a priori to not be needed by the target device
   # can marginally reduce kernel snap size.
   kernel:
+    after:
+      - kernel-trim-tool
     plugin: kernel
     kernel-ubuntu-kconfigflavour: imx
     build-environment:
@@ -54,6 +56,10 @@ parts:
     override-build: |
       craftctl default
       craftctl set version=$(git --git-dir=${CRAFT_PROJECT_DIR}/.git describe --tags | cut -c 12-42 | sed 's/-snap$//')
+    override-stage: |
+      # keep only listed modules
+      "${CRAFT_STAGE}/prune-kernel-modules" "${CRAFT_PART_INSTALL}" "${CRAFT_PROJECT_DIR}/snap/local/installed.modules"
+      craftctl default
     prime:
       - -vmlinuz*
       - -dtbs
