@@ -85,6 +85,7 @@ parts:
   # the kernel, so the initrd needs no modules nor firmware to reach the root.
   initrd:
     after:
+      - custom-systemd-bootchart
       - firmware
       - kernel
       - test-signing-keys
@@ -92,6 +93,8 @@ parts:
     initrd-build-efi-image: true
     initrd-efi-image-key:  "Canonical-dev.key"
     initrd-efi-image-cert: "Canonical-dev.crt"
+    initrd-addons:
+      - usr/lib/systemd/systemd-bootchart
     initrd-modules:
       - nls_iso8859-1
       - rtc-pm8xxx
@@ -213,6 +216,13 @@ parts:
     stage:
       - trim-firmware
       - prune-kernel-*
+    prime:
+      - -*
+
+  custom-systemd-bootchart:
+    plugin: nil
+    override-build: |
+      install -D -m 755 ${CRAFT_PROJECT_DIR}/systemd-bootchart ${CRAFT_PART_INSTALL}/usr/lib/systemd/systemd-bootchart
     prime:
       - -*
 
