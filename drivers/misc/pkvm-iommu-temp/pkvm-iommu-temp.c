@@ -36,7 +36,7 @@ static struct pkvm_iommu_driver pkvm_iommu_temp_ops = {
 
 static int __init pkvm_iommu_temp_init(void)
 {
-	return pkvm_iommu_register_driver(&pkvm_iommu_temp_ops, 1);
+	return pkvm_iommu_register_driver(&pkvm_iommu_temp_ops, 0);
 }
 
 module_init(pkvm_iommu_temp_init);
