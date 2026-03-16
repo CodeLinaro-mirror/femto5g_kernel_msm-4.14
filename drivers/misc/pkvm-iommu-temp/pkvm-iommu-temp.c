@@ -36,6 +36,11 @@ static struct pkvm_iommu_driver pkvm_iommu_temp_ops = {
 
 static int __init pkvm_iommu_temp_init(void)
 {
+	if (!is_protected_kvm_enabled()) {
+		pr_warn("pKVM not enabled, iommu-temp module is not registering\n");
+		return 0;
+	}
+
 	return pkvm_iommu_register_driver(&pkvm_iommu_temp_ops, 0);
 }
 
