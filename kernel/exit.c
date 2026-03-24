@@ -75,6 +75,7 @@
 
 #include <asm/unistd.h>
 #include <asm/mmu_context.h>
+#include <trace/hooks/dtask.h>
 
 #include "exit.h"
 
@@ -929,6 +930,7 @@ void __noreturn do_exit(long code)
 
 	seccomp_filter_release(tsk);
 
+	trace_android_vh_lock_task_exit(tsk);
 	acct_update_integrals(tsk);
 	group_dead = atomic_dec_and_test(&tsk->signal->live);
 	if (group_dead) {
