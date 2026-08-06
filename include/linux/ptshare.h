@@ -181,10 +181,12 @@ static inline bool mm_shares_pagetables(const struct mm_struct *mm)
  *
  * Does nothing if @vma is not a client VMA. When the last client VMA of a
  * shadow VMA drops its reference, the shadow VMA and the page tables it
- * owns are freed.
+ * owns are freed. When the last client VMA of @vma->vm_mm is removed,
+ * @vma->vm_mm is detached from its sharing domain.
  *
- * Context: May sleep. Takes the shadow MM mmap_lock, so the caller must
- * not hold an rmap lock.
+ * Context: May sleep. The caller holds the mmap_lock of @vma->vm_mm for
+ * read or write. Takes the shadow MM mmap_lock, so the caller must not
+ * hold an rmap lock.
  */
 static inline void ptshare_put_vma(struct vm_area_struct *vma)
 {

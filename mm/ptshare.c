@@ -555,6 +555,9 @@ int __ptshare_install_vma(struct mm_struct *mm, unsigned long addr,
 	if (new_desc) {
 		rcu_assign_pointer(mm->ptshare_desc, new_desc);
 		mm_flags_set(MMF_PTSHARE_CREATOR, mm);
+		refcount_set(&mm->ptshare_vmas, 1);
+	} else {
+		refcount_inc(&mm->ptshare_vmas);
 	}
 
 	/* Attach it now that its shadow VMA exists. */
@@ -630,8 +633,11 @@ void __ptshare_put_vma(struct vm_area_struct *vma)
 	struct ptshare_desc *desc = vma_ptshare_desc(vma);
 	unsigned long addr = vma->vm_start;
 	struct vm_area_struct *shadow_vma;
+	struct mm_struct *mm = vma->vm_mm;
 	bool should_remove = false;
 	unsigned long start, end;
+
+	mmap_assert_locked(mm);
 
 	if (!desc)
 		return;
@@ -640,7 +646,7 @@ void __ptshare_put_vma(struct vm_area_struct *vma)
 	shadow_vma = vma_lookup(desc->ptshare_mm, addr);
 	if (WARN_ON_ONCE(!shadow_vma)) {
 		mmap_read_unlock(desc->ptshare_mm);
-		return;
+		goto out;
 	}
 
 	start = shadow_vma->vm_start;
@@ -653,6 +659,13 @@ void __ptshare_put_vma(struct vm_area_struct *vma)
 
 	if (should_remove)
 		ptshare_remove_shadow_vma(desc, start, end);
+
+out:
+	if (refcount_dec_and_test(&mm->ptshare_vmas)) {
+		RCU_INIT_POINTER(mm->ptshare_desc, NULL);
+		mm_flags_clear(MMF_PTSHARE_CREATOR, mm);
+		ptshare_put_desc(desc);
+	}
 }
 
 /**
@@ -680,6 +693,8 @@ void __ptshare_dup_vma(struct mm_struct *mm, struct vm_area_struct *vma)
 {
 	struct ptshare_desc *desc = vma_ptshare_desc(vma);
 
+	mmap_assert_write_locked(mm);
+
 	/*
 	 * The parent's VMA holds its reference, so this can't fail. If it
 	 * does, the copy, which has no page tables yet, faults privately.
@@ -693,6 +708,9 @@ void __ptshare_dup_vma(struct mm_struct *mm, struct vm_area_struct *vma)
 	if (!mm_shares_pagetables(mm)) {
 		rcu_assign_pointer(mm->ptshare_desc, desc);
 		ptshare_get_desc(desc);
+		refcount_set(&mm->ptshare_vmas, 1);
+	} else {
+		refcount_inc(&mm->ptshare_vmas);
 	}
 }
 
