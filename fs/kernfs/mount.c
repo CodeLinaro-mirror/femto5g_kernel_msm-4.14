@@ -98,9 +98,20 @@ static struct dentry *__kernfs_fh_to_dentry(struct super_block *sb,
 		return NULL;
 	}
 
+	/*
+	 * Hold kernfs_rwsem across the lookup as well as kernfs_get_inode().
+	 * __kernfs_remove() deactivates the subtree and clears i_nlink on its
+	 * inodes under the write lock, so under the read lock either the
+	 * lookup/active check refuses the node, or the inode is in the inode
+	 * hash before the ilookup() pass goes looking for it.
+	 */
+	down_read(kernfs_rwsem(info->root));
 	kn = kernfs_find_and_get_node_by_id(info->root, id);
-	if (!kn)
+	if (!kn || !kernfs_active(kn)) {
+		kernfs_put(kn);
+		up_read(kernfs_rwsem(info->root));
 		return ERR_PTR(-ESTALE);
+	}
 
 	if (get_parent) {
 		struct kernfs_node *parent;
@@ -108,12 +119,15 @@ static struct dentry *__kernfs_fh_to_dentry(struct super_block *sb,
 		parent = kernfs_get_parent(kn);
 		kernfs_put(kn);
 		kn = parent;
-		if (!kn)
+		if (!kn) {
+			up_read(kernfs_rwsem(info->root));
 			return ERR_PTR(-ESTALE);
+		}
 	}
 
 	inode = kernfs_get_inode(sb, kn);
 	kernfs_put(kn);
+	up_read(kernfs_rwsem(info->root));
 	if (!inode)
 		return ERR_PTR(-ESTALE);
 

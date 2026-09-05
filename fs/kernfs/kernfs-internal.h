@@ -58,6 +58,12 @@ static inline struct rw_semaphore *kernfs_rwsem(struct kernfs_root *root)
 	return &root_ext->kernfs_rwsem;
 }
 
+static inline bool kernfs_active(struct kernfs_node *kn)
+{
+	lockdep_assert_held(kernfs_rwsem(kernfs_root(kn)));
+	return atomic_read(&kn->active) >= 0;
+}
+
 /*
  * mount.c
  */
