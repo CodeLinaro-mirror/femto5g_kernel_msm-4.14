@@ -11,6 +11,7 @@
 
 struct mm_struct;
 struct mem_cgroup;
+struct cred;
 
 struct ptshare_desc {
 	/* The headless shadow MM for this domain */
@@ -41,6 +42,7 @@ int __ptshare_validate_mmap(struct file *file, unsigned long addr,
 vm_fault_t ptshare_handle_mm_fault(struct vm_fault *vmf);
 bool __ptshare_free_pte_range(struct mmu_gather *tlb, struct ptdesc *pt,
 			      unsigned long addr);
+bool __ptshare_hide_pt(struct vm_area_struct *vma, const struct cred *cred);
 
 /**
  * vma_is_ptshare_client - Check whether a VMA is a page table sharing client
@@ -478,6 +480,38 @@ static inline bool ptshare_free_pte_range(struct mmu_gather *tlb,
 	return __ptshare_free_pte_range(tlb, page_ptdesc(pte), addr);
 }
 
+/**
+ * ptshare_hide_pt - Check whether to hide a VMA's page tables from a reader
+ * @vma: The VMA about to be walked.
+ * @cred: The reader's credentials, using file->f_cred for procfs files so
+ *        a privileged reader cannot be used as a confused deputy, or
+ *        current_cred() for syscalls.
+ *
+ * The PMDs of a client VMA point to shared PTE tables owned by the shadow
+ * MM. The PTEs in those tables record faults from every sharing process, so
+ * their present, swap, and young bits reveal the accesses of other,
+ * possibly differently privileged, processes. Only readers with
+ * CAP_SYS_ADMIN or CAP_SYS_PTRACE, or who could see the file's state anyway
+ * (see can_do_mincore()), may walk the shared page tables. Others must get
+ * a fixed answer that does not depend on the shared PTEs.
+ *
+ * Each process can still tell whether its own access takes a fault, which
+ * depends on what other processes have touched. That is inherent to sharing
+ * page tables.
+ *
+ * Context: Process context, may sleep. The caller holds the mmap lock or the
+ * VMA lock.
+ * Return: true if the page tables of @vma must not be walked for @cred.
+ */
+static inline bool ptshare_hide_pt(struct vm_area_struct *vma,
+				   const struct cred *cred)
+{
+	if (likely(!vma_is_ptshare_client(vma)))
+		return false;
+
+	return __ptshare_hide_pt(vma, cred);
+}
+
 /* dup_mm() copies the parent's mm_struct: start outside any domain. */
 static inline void ptshare_mm_init(struct mm_struct *mm)
 {
@@ -620,6 +654,12 @@ static inline vm_fault_t ptshare_handle_mm_fault(struct vm_fault *vmf)
 
 static inline bool ptshare_free_pte_range(struct mmu_gather *tlb,
 					  pgtable_t pte, unsigned long addr)
+{
+	return false;
+}
+
+static inline bool ptshare_hide_pt(struct vm_area_struct *vma,
+				   const struct cred *cred)
 {
 	return false;
 }

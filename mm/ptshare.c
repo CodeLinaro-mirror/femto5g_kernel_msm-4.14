@@ -13,9 +13,11 @@
  * Author: Kalesh Singh <kaleshsingh@google.com>
  */
 #include <linux/ptshare.h>
+#include <linux/cred.h>
 #include <linux/file.h>
 #include <linux/mmap_lock.h>
 #include <linux/mempolicy.h>
+#include <linux/security.h>
 #include <linux/slab.h>
 #include <linux/sched/mm.h>
 #include <linux/compat.h>
@@ -1023,4 +1025,46 @@ bool __ptshare_free_pte_range(struct mmu_gather *tlb, struct ptdesc *pt,
 	mm_dec_nr_ptes(tlb->mm);
 
 	return true;
+}
+
+/*
+ * Like can_do_mincore(), reveal the state of a file mapping only to a
+ * reader that owns the file or could open it for writing.
+ */
+static bool ptshare_may_see_file_state(struct file *file)
+{
+	vfsuid_t vfsuid = i_uid_into_vfsuid(file_mnt_idmap(file),
+					    file_inode(file));
+	struct user_namespace *ns = current_user_ns();
+
+	/* inode_owner_or_capable() without auditing CAP_FOWNER */
+	if (vfsuid_eq_kuid(vfsuid, current_fsuid()) ||
+	    (vfsuid_has_mapping(ns, vfsuid) && ns_capable_noaudit(ns, CAP_FOWNER)))
+		return true;
+
+	return file_permission(file, MAY_WRITE) == 0;
+}
+
+bool __ptshare_hide_pt(struct vm_area_struct *vma, const struct cred *cred)
+{
+	const struct cred *old_cred;
+	bool hide;
+
+	/* Do not audit, since a denial only hides the shared page tables */
+	if (security_capable(cred, &init_user_ns, CAP_SYS_ADMIN,
+			     CAP_OPT_NOAUDIT) == 0 ||
+	    security_capable(cred, &init_user_ns, CAP_SYS_PTRACE,
+			     CAP_OPT_NOAUDIT) == 0)
+		return false;
+
+	/* Client VMAs are always file-backed */
+	if (WARN_ON_ONCE(!vma->vm_file))
+		return true;
+
+	/* The file permission helpers check the current credentials */
+	old_cred = override_creds(cred);
+	hide = !ptshare_may_see_file_state(vma->vm_file);
+	revert_creds(old_cred);
+
+	return hide;
 }
