@@ -44,6 +44,25 @@ static void ptshare_clear_mm_owner(struct mm_struct *mm)
 #endif
 }
 
+/*
+ * Return a referenced mem_cgroup for the shadow MM, matching the one MGLRU
+ * tracks if enabled, or NULL if memcg is disabled.
+ */
+static struct mem_cgroup *ptshare_get_shadow_memcg(struct ptshare_desc *desc)
+{
+#if defined(CONFIG_LRU_GEN_WALKS_MMU) && defined(CONFIG_MEMCG)
+	struct mem_cgroup *memcg = desc->ptshare_mm->lru_gen.memcg;
+
+	/* lru_gen_add_mm() holds a css reference until teardown. */
+	if (memcg)
+		css_get(&memcg->css);
+
+	return memcg;
+#else
+	return get_mem_cgroup_from_mm(desc->ptshare_mm);
+#endif
+}
+
 static struct ptshare_desc *ptshare_alloc_desc(void)
 {
 	struct ptshare_desc *desc;
@@ -66,7 +85,6 @@ static struct ptshare_desc *ptshare_alloc_desc(void)
 	 * shadow MM.
 	 */
 	mm_flags_set(MMF_DISABLE_THP_COMPLETELY, desc->ptshare_mm);
-	ptshare_clear_mm_owner(desc->ptshare_mm);
 
 	/*
 	 * All shadow MMs share one static lockdep class so lockdep validates
@@ -78,8 +96,12 @@ static struct ptshare_desc *ptshare_alloc_desc(void)
 
 	refcount_set(&desc->refcount, 1);
 
-	/* Pin the creator's memcg for charging faults on the shadow MM. */
-	desc->memcg = get_mem_cgroup_from_mm(current->mm);
+	/* Add the shadow MM to MGLRU under the creator's memcg (mm->owner). */
+	lru_gen_add_mm(desc->ptshare_mm);
+	desc->memcg = ptshare_get_shadow_memcg(desc);
+
+	/* MGLRU and desc->memcg now pin the memcg, so clear mm->owner. */
+	ptshare_clear_mm_owner(desc->ptshare_mm);
 
 	/* ptshare_exit() of the shadow MM frees the descriptor. */
 	rcu_assign_pointer(desc->ptshare_mm->ptshare_desc, desc);
