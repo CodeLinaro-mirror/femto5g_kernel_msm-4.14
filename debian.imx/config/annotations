@@ -426,6 +426,7 @@ CONFIG_ARM_TIMER_SP804                          policy<{'arm64': 'n'}>
 CONFIG_ARM_TI_CPUFREQ                           policy<{'arm64': '-'}>
 CONFIG_ARM_TSTEE                                policy<{'arm64': 'y'}>
 CONFIG_AT76C50X_USB                             policy<{'arm64': '-'}>
+CONFIG_AT803X_PHY                               policy<{'arm64': 'y'}>
 CONFIG_ATA_ACPI                                 policy<{'arm64': '-'}>
 CONFIG_ATH10K_AHB                               policy<{'arm64': '-'}>
 CONFIG_ATH10K_DEBUGFS                           policy<{'arm64': 'n'}>
@@ -2263,6 +2264,7 @@ CONFIG_MFD_MAXIM_SERDES                         policy<{'arm64': '-'}>
 CONFIG_MFD_MXC_HDMI                             policy<{'arm64': '-'}>
 CONFIG_MFD_NVEC                                 policy<{'arm64': '-'}>
 CONFIG_MFD_QCOM_RPM                             policy<{'arm64': '-'}>
+CONFIG_MFD_ROHM_BD718XX                         policy<{'arm64': 'y'}>
 CONFIG_MFD_SC27XX_PMIC                          policy<{'arm64': '-'}>
 CONFIG_MFD_SPMI_PMIC                            policy<{'arm64': '-'}>
 CONFIG_MFD_STM32_LPTIMER                        policy<{'arm64': '-'}>
@@ -3259,6 +3261,7 @@ CONFIG_QCOM_LLCC                                policy<{'arm64': '-'}>
 CONFIG_QCOM_LMH                                 policy<{'arm64': '-'}>
 CONFIG_QCOM_MDT_LOADER                          policy<{'arm64': '-'}>
 CONFIG_QCOM_MPM                                 policy<{'arm64': '-'}>
+CONFIG_QCOM_NET_PHYLIB                          policy<{'arm64': 'y'}>
 CONFIG_QCOM_OCMEM                               policy<{'arm64': '-'}>
 CONFIG_QCOM_PDC                                 policy<{'arm64': '-'}>
 CONFIG_QCOM_PD_MAPPER                           policy<{'arm64': '-'}>
@@ -3378,6 +3381,7 @@ CONFIG_REALTEK_PHY                              policy<{'arm64': 'y'}>
 CONFIG_REED_SOLOMON                             policy<{'arm64': 'y'}>
 CONFIG_REGMAP_AC97                              policy<{'arm64': '-'}>
 CONFIG_REGULATOR_ANATOP                         policy<{'arm64': 'y'}>
+CONFIG_REGULATOR_BD718XX                        policy<{'arm64': 'y'}>
 CONFIG_REGULATOR_FP9931                         policy<{'arm64': 'n'}>
 CONFIG_REGULATOR_GPIO                           policy<{'arm64': 'y'}>
 CONFIG_REGULATOR_HI655X                         policy<{'arm64': '-'}>
