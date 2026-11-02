@@ -1375,6 +1375,7 @@ CONFIG_DVB_ZL10036                              policy<{'arm64': '-'}>
 CONFIG_DVB_ZL10039                              policy<{'arm64': '-'}>
 CONFIG_DVB_ZL10353                              policy<{'arm64': '-'}>
 CONFIG_DWC_MIPI_CSI2_HOST                       policy<{'arm64': '-'}>
+CONFIG_DWMAC_IMX8                               policy<{'arm64': 'y'}>
 CONFIG_DWMAC_IPQ806X                            policy<{'arm64': '-'}>
 CONFIG_DWMAC_MEDIATEK                           policy<{'arm64': '-'}>
 CONFIG_DWMAC_MESON                              policy<{'arm64': '-'}>
@@ -2802,9 +2803,10 @@ CONFIG_PCI_XGENE_MSI                            policy<{'arm64': '-'}>
 CONFIG_PCMCIA                                   policy<{'arm64': '-'}>
 CONFIG_PCMCIA_XIRCOM                            policy<{'arm64': '-'}>
 CONFIG_PCS_LYNX                                 policy<{'arm64': 'm'}>
+CONFIG_PCS_XPCS                                 policy<{'arm64': 'y'}>
 CONFIG_PCS_RZN1_MIIC                            policy<{'arm64': '-'}>
 CONFIG_PECI_NPCM                                policy<{'arm64': '-'}>
-CONFIG_PHYLINK                                  policy<{'arm64': 'm'}>
+CONFIG_PHYLINK                                  policy<{'arm64': 'y'}>
 CONFIG_PHY_AIROHA_PCIE                          policy<{'arm64': '-'}>
 CONFIG_PHY_AM654_SERDES                         policy<{'arm64': '-'}>
 CONFIG_PHY_APPLE_ATC                            policy<{'arm64': '-'}>
@@ -3372,10 +3374,12 @@ CONFIG_RCAR_DMAC                                policy<{'arm64': '-'}>
 CONFIG_RCAR_GEN3_THERMAL                        policy<{'arm64': '-'}>
 CONFIG_RCAR_REMOTEPROC                          policy<{'arm64': '-'}>
 CONFIG_RCAR_THERMAL                             policy<{'arm64': '-'}>
+CONFIG_REALTEK_PHY                              policy<{'arm64': 'y'}>
 CONFIG_REED_SOLOMON                             policy<{'arm64': 'y'}>
 CONFIG_REGMAP_AC97                              policy<{'arm64': '-'}>
 CONFIG_REGULATOR_ANATOP                         policy<{'arm64': 'y'}>
 CONFIG_REGULATOR_FP9931                         policy<{'arm64': 'n'}>
+CONFIG_REGULATOR_GPIO                           policy<{'arm64': 'y'}>
 CONFIG_REGULATOR_HI655X                         policy<{'arm64': '-'}>
 CONFIG_REGULATOR_LOCHNAGAR                      policy<{'arm64': '-'}>
 CONFIG_REGULATOR_MT6380                         policy<{'arm64': '-'}>
@@ -4259,6 +4263,8 @@ CONFIG_STM32_OMM                                policy<{'arm64': '-'}>
 CONFIG_STM32_RPROC                              policy<{'arm64': '-'}>
 CONFIG_STM32_TIMER_CNT                          policy<{'arm64': '-'}>
 CONFIG_STM32_WATCHDOG                           policy<{'arm64': '-'}>
+CONFIG_STMMAC_ETH                               policy<{'arm64': 'y'}>
+CONFIG_STMMAC_PLATFORM                          policy<{'arm64': 'y'}>
 CONFIG_STUB_CLK_HI3660                          policy<{'arm64': '-'}>
 CONFIG_STUB_CLK_HI6220                          policy<{'arm64': '-'}>
 CONFIG_ST_THERMAL                               policy<{'arm64': '-'}>
