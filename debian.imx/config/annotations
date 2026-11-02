@@ -395,7 +395,9 @@ CONFIG_ARM_DMC620_PMU                           policy<{'arm64': '-'}>
 CONFIG_ARM_FFA_TRANSPORT                        policy<{'arm64': 'y'}>
 CONFIG_ARM_GIC_PM                               policy<{'arm64': '-'}>
 CONFIG_ARM_HISI_UNCORE_DEVFREQ                  policy<{'arm64': '-'}>
+CONFIG_ARM_IMX_BUS_DEVFREQ                      policy<{'arm64': 'y'}>
 CONFIG_ARM_IMX_CPUFREQ_DT                       policy<{'arm64': 'y'}>
+CONFIG_ARM_IMX8M_DDRC_DEVFREQ                   policy<{'arm64': 'y'}>
 CONFIG_ARM_MEDIATEK_CCI_DEVFREQ                 policy<{'arm64': '-'}>
 CONFIG_ARM_MEDIATEK_CPUFREQ                     policy<{'arm64': '-'}>
 CONFIG_ARM_MEDIATEK_CPUFREQ_HW                  policy<{'arm64': '-'}>
@@ -1857,6 +1859,7 @@ CONFIG_IKCONFIG_PROC                            policy<{'arm64': 'y'}>
 CONFIG_IMX2_WDT                                 policy<{'arm64': 'y'}>
 CONFIG_IMX7ULP_WDT                              policy<{'arm64': 'y'}>
 CONFIG_IMX8MM_LCDIF_CORE                        policy<{'arm64': '-'}>
+CONFIG_IMX8MM_THERMAL                           policy<{'arm64': 'y'}>
 CONFIG_IMX8MP_HDMI_PAVI                         policy<{'arm64': '-'}>
 CONFIG_IMX8M_BUSFREQ                            policy<{'arm64': '-'}>
 CONFIG_IMX8M_PM_DOMAINS                         policy<{'arm64': '-'}>
@@ -2659,8 +2662,10 @@ CONFIG_NVEC_POWER                               policy<{'arm64': '-'}>
 CONFIG_NVMEM_APPLE_EFUSES                       policy<{'arm64': '-'}>
 CONFIG_NVMEM_APPLE_SPMI                         policy<{'arm64': '-'}>
 CONFIG_NVMEM_BCM_OCOTP                          policy<{'arm64': '-'}>
+CONFIG_NVMEM_IMX_OCOTP                          policy<{'arm64': 'y'}>
+CONFIG_NVMEM_IMX_OCOTP_ELE                      policy<{'arm64': 'y'}>
 CONFIG_NVMEM_IMX_OCOTP_FSB_S400                 policy<{'arm64': '-'}>
-CONFIG_NVMEM_IMX_OCOTP_S400                     policy<{'arm64': 'm'}>
+CONFIG_NVMEM_IMX_OCOTP_S400                     policy<{'arm64': 'y'}>
 CONFIG_NVMEM_MESON_EFUSE                        policy<{'arm64': '-'}>
 CONFIG_NVMEM_MESON_MX_EFUSE                     policy<{'arm64': '-'}>
 CONFIG_NVMEM_MTK_EFUSE                          policy<{'arm64': '-'}>
@@ -3376,7 +3381,7 @@ CONFIG_REGULATOR_LOCHNAGAR                      policy<{'arm64': '-'}>
 CONFIG_REGULATOR_MT6380                         policy<{'arm64': '-'}>
 CONFIG_REGULATOR_MTK_DVFSRC                     policy<{'arm64': '-'}>
 CONFIG_REGULATOR_PCAP                           policy<{'arm64': '-'}>
-CONFIG_REGULATOR_PCA9450                        policy<{'arm64': '-'}>
+CONFIG_REGULATOR_PCA9450                        policy<{'arm64': 'y'}>
 CONFIG_REGULATOR_PF1550_RPMSG                   policy<{'arm64': '-'}>
 CONFIG_REGULATOR_PF5300                         policy<{'arm64': '-'}>
 CONFIG_REGULATOR_QCOM_REFGEN                    policy<{'arm64': '-'}>
@@ -3536,6 +3541,7 @@ CONFIG_RTC_DRV_S32G                             policy<{'arm64': '-'}>
 CONFIG_RTC_DRV_SA1100                           policy<{'arm64': '-'}>
 CONFIG_RTC_DRV_SC27XX                           policy<{'arm64': '-'}>
 CONFIG_RTC_DRV_SH                               policy<{'arm64': '-'}>
+CONFIG_RTC_DRV_SNVS                             policy<{'arm64': 'y'}>
 CONFIG_RTC_DRV_STM32                            policy<{'arm64': '-'}>
 CONFIG_RTC_DRV_SUN6I                            policy<{'arm64': '-'}>
 CONFIG_RTC_DRV_TEGRA                            policy<{'arm64': '-'}>
