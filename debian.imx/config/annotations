@@ -1377,7 +1377,7 @@ CONFIG_DVB_ZL10036                              policy<{'arm64': '-'}>
 CONFIG_DVB_ZL10039                              policy<{'arm64': '-'}>
 CONFIG_DVB_ZL10353                              policy<{'arm64': '-'}>
 CONFIG_DWC_MIPI_CSI2_HOST                       policy<{'arm64': '-'}>
-CONFIG_DWMAC_IMX8                               policy<{'arm64': 'y'}>
+CONFIG_DWMAC_IMX8                               policy<{'arm64': 'm'}>
 CONFIG_DWMAC_IPQ806X                            policy<{'arm64': '-'}>
 CONFIG_DWMAC_MEDIATEK                           policy<{'arm64': '-'}>
 CONFIG_DWMAC_MESON                              policy<{'arm64': '-'}>
@@ -4268,8 +4268,8 @@ CONFIG_STM32_OMM                                policy<{'arm64': '-'}>
 CONFIG_STM32_RPROC                              policy<{'arm64': '-'}>
 CONFIG_STM32_TIMER_CNT                          policy<{'arm64': '-'}>
 CONFIG_STM32_WATCHDOG                           policy<{'arm64': '-'}>
-CONFIG_STMMAC_ETH                               policy<{'arm64': 'y'}>
-CONFIG_STMMAC_PLATFORM                          policy<{'arm64': 'y'}>
+CONFIG_STMMAC_ETH                               policy<{'arm64': 'm'}>
+CONFIG_STMMAC_PLATFORM                          policy<{'arm64': 'm'}>
 CONFIG_STUB_CLK_HI3660                          policy<{'arm64': '-'}>
 CONFIG_STUB_CLK_HI6220                          policy<{'arm64': '-'}>
 CONFIG_ST_THERMAL                               policy<{'arm64': '-'}>
