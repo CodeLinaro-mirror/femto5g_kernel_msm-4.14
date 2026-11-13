@@ -129,6 +129,12 @@
 			reg = <0 0xa4020000 0 0x100000>;
 			no-map;
 		};
+
+		ele_reserved: memory@a4120000 {
+			compatible = "shared-dma-pool";
+			reg = <0 0xa4120000 0 0x100000>;
+			no-map;
+		};
 	};
 
 	sound-mqs {
@@ -350,6 +356,10 @@
 //&ldb_phy {
 //	status = "okay";
 //};
+
+&hsm0 {
+	memory-region = <&ele_reserved>;
+};
 
 &lpi2c1 {
 	#address-cells = <1>;

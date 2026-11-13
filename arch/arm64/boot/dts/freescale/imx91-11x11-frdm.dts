@@ -150,6 +150,12 @@
 			size = <0 0x10000000>;
 			linux,cma-default;
 		};
+
+		ele_reserved: memory@a4120000 {
+			compatible = "shared-dma-pool";
+			reg = <0 0xa4120000 0 0x100000>;
+			no-map;
+		};
 	};
 
 	soc@0 {
@@ -273,6 +279,10 @@
 &gpio4 {
 	bootph-pre-ram;
 	bootph-some-ram;
+};
+
+&hsm0 {
+	memory-region = <&ele_reserved>;
 };
 
 &lpi2c1 {
