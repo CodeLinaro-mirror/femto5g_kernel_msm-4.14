@@ -963,6 +963,7 @@ struct mem_size_stats {
 	u64 pss_dirty;
 	u64 pss_locked;
 	u64 swap_pss;
+	int ptshare_mappers;
 };
 
 static void smaps_page_accumulate(struct mem_size_stats *mss,
@@ -1057,14 +1058,20 @@ static void smaps_account(struct mem_size_stats *mss, struct page *page,
 	 */
 	for (i = 0; i < nr; i++, page++) {
 		unsigned long pss = PAGE_SIZE << PSS_SHIFT;
+		int total_mapcount;
 
 		if (IS_ENABLED(CONFIG_PAGE_MAPCOUNT)) {
 			mapcount = folio_precise_page_mapcount(folio, page);
 			exclusive = mapcount < 2;
 		}
 
-		if (mapcount >= 2)
-			pss /= mapcount;
+		/* Other processes map it through the same shared page table */
+		total_mapcount = mapcount + mss->ptshare_mappers;
+		if (mss->ptshare_mappers)
+			exclusive = false;
+
+		if (total_mapcount >= 2)
+			pss /= total_mapcount;
 		smaps_page_accumulate(mss, folio, PAGE_SIZE, pss,
 				dirty, locked, exclusive);
 	}
@@ -1192,6 +1199,7 @@ static void smaps_pmd_entry(pmd_t *pmd, unsigned long addr,
 static int smaps_pte_range(pmd_t *pmd, unsigned long addr, unsigned long end,
 			   struct mm_walk *walk)
 {
+	struct mem_size_stats *mss = walk->private;
 	struct vm_area_struct *vma = walk->vma;
 	pte_t *pte;
 	spinlock_t *ptl;
@@ -1208,9 +1216,11 @@ static int smaps_pte_range(pmd_t *pmd, unsigned long addr, unsigned long end,
 		walk->action = ACTION_AGAIN;
 		return 0;
 	}
+	mss->ptshare_mappers = ptshare_pte_table_mappers(vma, pmd);
 	for (; addr != end; pte++, addr += PAGE_SIZE)
 		smaps_pte_entry(pte, addr, walk);
 	pte_unmap_unlock(pte - 1, ptl);
+	mss->ptshare_mappers = 0;
 out:
 	cond_resched();
 	return 0;

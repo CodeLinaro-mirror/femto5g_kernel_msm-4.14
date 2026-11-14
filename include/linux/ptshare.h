@@ -512,6 +512,35 @@ static inline bool ptshare_hide_pt(struct vm_area_struct *vma,
 	return __ptshare_hide_pt(vma, cred);
 }
 
+/**
+ * ptshare_pte_table_mappers - Count other client PMDs using a PTE table
+ * @vma: The VMA whose page tables are walked.
+ * @pmd: The PMD of @vma that points at the PTE table, with the table locked.
+ *
+ * A shared PTE table adds only one mapping (from the shadow VMA) to a
+ * page's mapcount for the whole domain, even when multiple client PMDs
+ * point at the table. Add the returned count to the mapcount smaps uses
+ * for such a page so Pss divides the page across all sharing mappings.
+ *
+ * Return: the number of other client PMDs pointing at the table, or 0 if
+ * @vma is not a client VMA or the table is not shared.
+ */
+static inline int ptshare_pte_table_mappers(struct vm_area_struct *vma,
+					    pmd_t *pmd)
+{
+	struct ptdesc *pt;
+
+	if (likely(!vma_is_ptshare_client(vma)))
+		return 0;
+	pt = page_ptdesc(pmd_page(pmdp_get(pmd)));
+
+	/*
+	 * Exclude one client PMD because the page's mapcount already includes
+	 * one mapping for the shared PTE table.
+	 */
+	return max(ptdesc_ptshare_count(pt) - 1, 0);
+}
+
 /* dup_mm() copies the parent's mm_struct: start outside any domain. */
 static inline void ptshare_mm_init(struct mm_struct *mm)
 {
@@ -662,6 +691,12 @@ static inline bool ptshare_hide_pt(struct vm_area_struct *vma,
 				   const struct cred *cred)
 {
 	return false;
+}
+
+static inline int ptshare_pte_table_mappers(struct vm_area_struct *vma,
+					    pmd_t *pmd)
+{
+	return 0;
 }
 
 static inline void ptshare_mm_init(struct mm_struct *mm)
