@@ -68,7 +68,10 @@ EXPORT_SYMBOL_GPL(sysfb_primary_display);
 
 static void __init init_primary_display(void)
 {
+	const struct screen_info *si = &sysfb_primary_display.screen;
 	struct sysfb_display_info *dpy;
+	bool from_table = false;
+	u64 lfb_base, lfb_size;
 
 	if (primary_display_table != EFI_INVALID_TABLE_ADDR) {
 		dpy = early_memremap(primary_display_table, sizeof(*dpy));
@@ -79,14 +82,28 @@ static void __init init_primary_display(void)
 		sysfb_primary_display = *dpy;
 		memset(dpy, 0, sizeof(*dpy));
 		early_memunmap(dpy, sizeof(*dpy));
-
-		if (memblock_is_map_memory(sysfb_primary_display.screen.lfb_base))
-			memblock_mark_nomap(sysfb_primary_display.screen.lfb_base,
-					    sysfb_primary_display.screen.lfb_size);
-
-		if (IS_ENABLED(CONFIG_EFI_EARLYCON))
-			efi_earlycon_reprobe();
+		from_table = true;
 	}
+
+	/*
+	 * The stub passes the primary display either through the config
+	 * table above or, when it is part of the core kernel image, by
+	 * writing sysfb_primary_display directly. Either way the framebuffer
+	 * may live in memory that the EFI memory map reports as usable, so
+	 * keep it out of the linear map. Otherwise ioremap() of the
+	 * framebuffer by sysfb/simpledrm trips the "ioremap attempted on RAM
+	 * pfn" check on arm64 and the driver fails to probe.
+	 */
+	if (__screen_info_has_lfb(si->orig_video_isVGA)) {
+		lfb_base = __screen_info_lfb_base(si);
+		lfb_size = __screen_info_lfb_size(si, si->orig_video_isVGA);
+
+		if (lfb_size && memblock_is_map_memory(lfb_base))
+			memblock_mark_nomap(lfb_base, lfb_size);
+	}
+
+	if (from_table && IS_ENABLED(CONFIG_EFI_EARLYCON))
+		efi_earlycon_reprobe();
 }
 
 static int __init uefi_init(u64 efi_system_table)
