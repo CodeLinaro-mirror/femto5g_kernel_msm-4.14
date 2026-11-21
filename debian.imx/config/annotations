@@ -2953,6 +2953,8 @@ CONFIG_PINCTRL_CS47L85                          policy<{'arm64': '-'}>
 CONFIG_PINCTRL_CS47L90                          policy<{'arm64': '-'}>
 CONFIG_PINCTRL_GLYMUR                           policy<{'arm64': '-'}>
 CONFIG_PINCTRL_IMX8ULP                          policy<{'arm64': 'y'}>
+CONFIG_PINCTRL_IMX91                            policy<{'arm64': 'y'}>
+CONFIG_PINCTRL_IMX91                            note<'i.MX91 pin control: built in, as the uc-mini initrd carries no modules and lpuart1, lpi2c and usdhc wait on it'>
 CONFIG_PINCTRL_IMX93                            policy<{'arm64': 'y'}>
 CONFIG_PINCTRL_IMX_SCMI                         policy<{'arm64': 'y'}>
 CONFIG_PINCTRL_IPQ4019                          policy<{'arm64': '-'}>
