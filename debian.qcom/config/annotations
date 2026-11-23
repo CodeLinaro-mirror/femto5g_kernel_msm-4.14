@@ -132,6 +132,9 @@ CONFIG_NR_CPUS                                  note<'LP: #2042897 (arm64), LP: 
 CONFIG_NUMA_BALANCING_DEFAULT_ENABLED           policy<{'arm64': 'y', 'arm64-qcom-rt': '-'}>
 CONFIG_NUMA_BALANCING_DEFAULT_ENABLED           note<'TODO: update note'>
 
+CONFIG_OPTEE                                    policy<{'arm64': 'y'}>
+CONFIG_OPTEE                                    note<'Ubuntu Core mini: the initrd measures the boot into the OP-TEE FDE TA'>
+
 CONFIG_PREEMPT_DYNAMIC                          policy<{'arm64': 'y', 'arm64-qcom-rt': 'n'}>
 CONFIG_PREEMPT_DYNAMIC                          note<'TODO: update note'>
 
@@ -195,8 +198,14 @@ CONFIG_SUN6I_RTC_CCU                            note<'needed by Allwinner D1 pin
 CONFIG_SYSFB_SIMPLEFB                           policy<{'arm64': 'n'}>
 CONFIG_SYSFB_SIMPLEFB                           note<'LP: #1965303'>
 
+CONFIG_TEE                                      policy<{'arm64': 'y'}>
+CONFIG_TEE                                      note<'Ubuntu Core mini: the initrd measures the boot into the OP-TEE FDE TA'>
+
 CONFIG_TOUCHSCREEN_APPLE_Z2                     policy<{'arm64': '-'}>
 CONFIG_TOUCHSCREEN_APPLE_Z2                     note<'TODO: update note'>
+
+CONFIG_TRUSTED_KEYS_TEE                         policy<{'arm64': 'y'}>
+CONFIG_TRUSTED_KEYS_TEE                         note<'trusted keys sealed by OP-TEE, available with TEE built in'>
 
 CONFIG_ZRAM                                     policy<{'arm64': 'y'}>
 CONFIG_ZRAM                                     note<'Ubuntu Core: zram swap from early boot'>
