@@ -21,6 +21,10 @@
 #define ELE_PING_REQ_SZ			0x04
 #define ELE_PING_RSP_SZ			0x08
 
+#define ELE_START_RNG_REQ		0xa3
+#define ELE_START_RNG_REQ_SZ		0x04
+#define ELE_START_RNG_RSP_SZ		0x08
+
 #define ELE_FW_AUTH_REQ			0x02
 #define ELE_FW_AUTH_REQ_SZ		0x10
 #define ELE_FW_AUTH_RSP_MSG_SZ		0x08
@@ -115,6 +119,7 @@ struct ele_dev_info {
 int ele_get_info(struct se_if_priv *priv, struct ele_dev_info *s_info);
 int ele_fetch_soc_info(struct se_if_priv *priv, void *data);
 int ele_ping(struct se_if_priv *priv);
+int ele_start_rng(struct se_if_priv *priv);
 int ele_service_swap(struct se_if_priv *priv, dma_addr_t addr,
 		     u32 addr_size, u16 flag);
 int ele_fw_authenticate(struct se_if_priv *priv, dma_addr_t contnr_addr,

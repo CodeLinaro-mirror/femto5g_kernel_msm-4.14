@@ -212,6 +212,46 @@ int ele_ping(struct se_if_priv *priv)
 }
 
 /**
+ * ele_start_rng() - start the initialization of the ELE RNG context.
+ * @priv: pointer to the SE interface private data.
+ *
+ * The ELE HSM refuses to open sessions, SAB_NOT_READY, until its RNG is
+ * started, and nothing else starts it on Linux: the userspace library
+ * leaves it to the kernel, as NXP's BSP driver does it at probe.
+ *
+ * Return: 0 on success, negative errno on failure.
+ */
+int ele_start_rng(struct se_if_priv *priv)
+{
+	int ret;
+
+	if (!priv)
+		return -EINVAL;
+
+	struct se_api_msg *tx_msg __free(kfree) = kzalloc(ELE_START_RNG_REQ_SZ,
+							  GFP_KERNEL);
+	if (!tx_msg)
+		return -ENOMEM;
+
+	struct se_api_msg *rx_msg __free(kfree) = kzalloc(ELE_START_RNG_RSP_SZ,
+							  GFP_KERNEL);
+	if (!rx_msg)
+		return -ENOMEM;
+
+	se_fill_cmd_msg_hdr(priv, (struct se_msg_hdr *)&tx_msg->header,
+			    ELE_START_RNG_REQ, ELE_START_RNG_REQ_SZ, true);
+
+	ret = ele_msg_send_rcv(priv->priv_dev_ctx, tx_msg, ELE_START_RNG_REQ_SZ,
+			       rx_msg, ELE_START_RNG_RSP_SZ, NULL);
+	if (ret < 0)
+		return ret;
+
+	return se_val_rsp_hdr_n_status(priv->priv_dev_ctx, rx_msg,
+				       ELE_START_RNG_REQ, ELE_START_RNG_RSP_SZ,
+				       priv->if_defs->base_api_ver);
+}
+
+/**
  * ele_service_swap() - issue an ELE service-swap (IMEM export/import) command.
  * @priv: pointer to the SE interface private data.
  * @addr: DMA address of the IMEM buffer; must fit in 32 bits.

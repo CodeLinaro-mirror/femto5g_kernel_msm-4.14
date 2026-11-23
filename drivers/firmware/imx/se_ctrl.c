@@ -63,6 +63,8 @@ struct se_if_node {
 	struct se_soc_info *se_info;
 	u8 *pool_name;
 	bool reserved_dma_ranges;
+	/* the HSM opens no session before its RNG is started */
+	bool start_rng;
 	struct se_if_defines if_defs;
 };
 
@@ -88,6 +90,7 @@ static struct se_if_node imx8ulp_se_ele_hsm = {
 	.se_info = &se_imx8ulp_info,
 	.pool_name = "sram",
 	.reserved_dma_ranges = true,
+	.start_rng = true,
 	.if_defs = {
 		.se_if_type = SE_TYPE_ID_HSM,
 		.cmd_tag = 0x17,
@@ -105,6 +108,7 @@ static struct se_soc_info se_imx93_info = {
 static struct se_if_node imx93_se_ele_hsm = {
 	.se_info = &se_imx93_info,
 	.reserved_dma_ranges = true,
+	.start_rng = true,
 	.if_defs = {
 		.se_if_type = SE_TYPE_ID_HSM,
 		.cmd_tag = 0x17,
@@ -1039,6 +1043,16 @@ static int se_if_probe(struct platform_device *pdev)
 		ret = get_se_soc_info(priv, se_info);
 		if (ret)
 			return dev_err_probe(dev, ret, "Failed to fetch SoC Info.\n");
+	}
+
+	/*
+	 * Not fatal, as in NXP's BSP driver: the base API still works, only
+	 * the HSM refuses sessions until its RNG is started.
+	 */
+	if (if_node->start_rng) {
+		ret = ele_start_rng(priv);
+		if (ret)
+			dev_err(dev, "Failed[%d] to start the ELE RNG.\n", ret);
 	}
 
 	/*
