@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-2.0
+# Copyright (C) 2026 Canonical Ltd
+name: dragonwing-kernel
+type: kernel
+build-base: core26
+summary: The Qualcomm Dragonwing family Linux kernel
+description: |
+  This snap provides the kernel, modules, firmware, and initrd required to
+  create a kernel snap for the Qualcomm Dragonwing family: QCS6490 / QCS5430
+  (RB3 Gen 2 Vision Kit and Lite, Thundercomm RUBIK Pi 3), QCS9075 (IQ-9075
+  EVK), QCS8275 (IQ-8275 EVK, Arduino VENTUNO Q), X1E80100 (IQ-X7181 EVK),
+  X1P42100 (IQ-X5121 EVK), QCS615 (IQ-615 EVK) and Shikra (IQ-2 EVK).
+
+  The kernel and the initrd are provided as a signed unified kernel image,
+  kernel.efi, and the device trees as a signed FIT image per SoC,
+  dtbs/dtbs-<soc>.img. U-Boot of the board's gadget snap loads the device tree
+  of its board from the FIT image of its SoC and boots kernel.efi with it
+  through UEFI, as grub boots the kernel.efi of a pc kernel snap.
+
+  ** Note that the license information for this snap is incomplete **
+  Do your due diligence to ensure compliance with the licenses of the contents of this snap.
+
+  This snapcraft.yaml is licensed under CC-BY-SA-4.0
+
+  You can find any and all licenses for the contents of this snap at the following locations:
+
+  kernel:             https://git.launchpad.net/~carmel-team/ubuntu/+source/linux/+git/resolute
+  linux-firmware:     https://git.launchpad.net/ubuntu/+source/linux-firmware/tree/?h=applied/ubuntu/resolute
+
+  Additional licenses can also be found within this snap in the licenses/ top-level directory.
+
+grade: stable
+confinement: strict
+
+license: "GPL-2.0 AND GPL-3.0 AND CC-BY-SA-4.0"
