@@ -30,6 +30,15 @@ CONFIG_CLK_X1E80100_DISPCC                      note<'builtin: apps_smmu display
 CONFIG_CLK_X1E80100_GPUCC                       policy<{'arm64': 'y'}>
 CONFIG_CLK_X1E80100_GPUCC                       note<'builtin: GPU TBU GDSC must register before built-in clients probe to avoid TLB-sync deadlock'>
 
+CONFIG_DM_BUFIO                                 policy<{'arm64': 'y'}>
+CONFIG_DM_BUFIO                                 note<'selected by DM_VERITY, built in with it'>
+
+CONFIG_DM_VERITY                                policy<{'arm64': 'y'}>
+CONFIG_DM_VERITY                                note<'Ubuntu Core mini: dm-verity base snap, mapped by the initrd without modules'>
+
+CONFIG_DM_VERITY_FEC                            policy<{'arm64': 'y'}>
+CONFIG_DM_VERITY_FEC                            note<'Ubuntu Core mini: forward error correction of the verity snaps'>
+
 CONFIG_DRM_AMDGPU_CIK                           policy<{'arm64': '-'}>
 CONFIG_DRM_AMDGPU_CIK                           note<'for zesty'>
 
@@ -113,6 +122,9 @@ CONFIG_RCU_NOCB_CPU                             note<'TODO: update note'>
 
 CONFIG_RCU_NOCB_CPU_DEFAULT_ALL                 policy<{'arm64': 'n', 'arm64-qcom-rt': '-'}>
 CONFIG_RCU_NOCB_CPU_DEFAULT_ALL                 note<'TODO: update note'>
+
+CONFIG_REED_SOLOMON                             policy<{'arm64': 'y'}>
+CONFIG_REED_SOLOMON                             note<'selected by the built in DM_VERITY_FEC'>
 
 CONFIG_REGULATOR_FIXED_VOLTAGE                  policy<{'arm64': 'y'}>
 CONFIG_REGULATOR_FIXED_VOLTAGE                  note<'boot essential on arm'>
