@@ -153,8 +153,20 @@ CONFIG_REED_SOLOMON                             note<'selected by the built in D
 CONFIG_REGULATOR_FIXED_VOLTAGE                  policy<{'arm64': 'y'}>
 CONFIG_REGULATOR_FIXED_VOLTAGE                  note<'boot essential on arm'>
 
+CONFIG_RPMB                                     policy<{'arm64': 'y'}>
+CONFIG_RPMB                                     note<'UFS RPMB for OP-TEE secure storage; built in as SCSI_UFSHCD and OPTEE need RPMB || !RPMB'>
+
 CONFIG_RUST                                     policy<{'arm64': '-'}>
 CONFIG_RUST                                     note<'TODO: update note'>
+
+CONFIG_SCSI_UFSHCD                              policy<{'arm64': 'y'}>
+CONFIG_SCSI_UFSHCD                              note<'Ubuntu Core mini: boot storage of the QCS6490 and QCS9100 boards, built in'>
+
+CONFIG_SCSI_UFSHCD_PLATFORM                     policy<{'arm64': 'y'}>
+CONFIG_SCSI_UFSHCD_PLATFORM                     note<'Ubuntu Core mini: boot storage of the QCS6490 and QCS9100 boards, built in'>
+
+CONFIG_SCSI_UFS_QCOM                            policy<{'arm64': 'y'}>
+CONFIG_SCSI_UFS_QCOM                            note<'Ubuntu Core mini: boot storage of the QCS6490 and QCS9100 boards, built in'>
 
 CONFIG_SERIAL_SH_SCI                            policy<{'arm64': '-'}>
 CONFIG_SERIAL_SH_SCI                            note<'LP: #2022361'>
