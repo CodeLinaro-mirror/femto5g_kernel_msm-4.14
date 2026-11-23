@@ -30,8 +30,17 @@ CONFIG_CLK_X1E80100_DISPCC                      note<'builtin: apps_smmu display
 CONFIG_CLK_X1E80100_GPUCC                       policy<{'arm64': 'y'}>
 CONFIG_CLK_X1E80100_GPUCC                       note<'builtin: GPU TBU GDSC must register before built-in clients probe to avoid TLB-sync deadlock'>
 
+CONFIG_CRYPTO_AUTHENC                           policy<{'arm64': 'y'}>
+CONFIG_CRYPTO_AUTHENC                           note<'selected by the built in DM_CRYPT'>
+
+CONFIG_CRYPTO_ESSIV                             policy<{'arm64': 'y'}>
+CONFIG_CRYPTO_ESSIV                             note<'selected by the built in DM_CRYPT'>
+
 CONFIG_DM_BUFIO                                 policy<{'arm64': 'y'}>
 CONFIG_DM_BUFIO                                 note<'selected by DM_VERITY, built in with it'>
+
+CONFIG_DM_CRYPT                                 policy<{'arm64': 'y'}>
+CONFIG_DM_CRYPT                                 note<'Ubuntu Core: encrypted data volumes, built in for an initrd without modules'>
 
 CONFIG_DM_VERITY                                policy<{'arm64': 'y'}>
 CONFIG_DM_VERITY                                note<'Ubuntu Core mini: dm-verity base snap, mapped by the initrd without modules'>
