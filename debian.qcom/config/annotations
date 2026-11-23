@@ -45,6 +45,9 @@ CONFIG_DRM_PANEL_ILITEK_ILI7807S                note<'DLC0697 panel on Shikra EV
 CONFIG_EFI_ZBOOT                                policy<{'arm64': 'n'}>
 CONFIG_EFI_ZBOOT                                note<'we use arch/arm64/boot/Image.gz'>
 
+CONFIG_EROFS_FS                                 policy<{'arm64': 'y'}>
+CONFIG_EROFS_FS                                 note<'Ubuntu Core mini: erofs snaps, built in to mount without modules'>
+
 CONFIG_HSA_AMD_P2P                              policy<{'arm64': '-'}>
 CONFIG_HSA_AMD_P2P                              note<'LP: #1987394'>
 
@@ -146,7 +149,6 @@ CONFIG_SYSFB_SIMPLEFB                           note<'LP: #1965303'>
 
 CONFIG_TOUCHSCREEN_APPLE_Z2                     policy<{'arm64': '-'}>
 CONFIG_TOUCHSCREEN_APPLE_Z2                     note<'TODO: update note'>
-
 
 # ---- Annotations without notes ----
 
