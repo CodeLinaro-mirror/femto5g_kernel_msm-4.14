@@ -63,7 +63,11 @@ struct se_if_node {
 	struct se_soc_info *se_info;
 	u8 *pool_name;
 	bool reserved_dma_ranges;
-	/* the HSM opens no session before its RNG is started */
+	/*
+	 * the HSM opens no session before its firmware is initialized and
+	 * its RNG is started, which NXP's BSP driver does on the i.MX93
+	 */
+	bool init_fw;
 	bool start_rng;
 	struct se_if_defines if_defs;
 };
@@ -90,7 +94,6 @@ static struct se_if_node imx8ulp_se_ele_hsm = {
 	.se_info = &se_imx8ulp_info,
 	.pool_name = "sram",
 	.reserved_dma_ranges = true,
-	.start_rng = true,
 	.if_defs = {
 		.se_if_type = SE_TYPE_ID_HSM,
 		.cmd_tag = 0x17,
@@ -108,6 +111,7 @@ static struct se_soc_info se_imx93_info = {
 static struct se_if_node imx93_se_ele_hsm = {
 	.se_info = &se_imx93_info,
 	.reserved_dma_ranges = true,
+	.init_fw = true,
 	.start_rng = true,
 	.if_defs = {
 		.se_if_type = SE_TYPE_ID_HSM,
@@ -1046,9 +1050,16 @@ static int se_if_probe(struct platform_device *pdev)
 	}
 
 	/*
-	 * Not fatal, as in NXP's BSP driver: the base API still works, only
-	 * the HSM refuses sessions until its RNG is started.
+	 * Not fatal: the base API, the fuses among it, still works, only the
+	 * HSM refuses sessions until its firmware is initialized and its RNG
+	 * started. NXP's BSP driver does both in this order.
 	 */
+	if (if_node->init_fw) {
+		ret = ele_init_fw(priv);
+		if (ret)
+			dev_err(dev, "Failed[%d] to initialize the ELE firmware.\n", ret);
+	}
+
 	if (if_node->start_rng) {
 		ret = ele_start_rng(priv);
 		if (ret)

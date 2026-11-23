@@ -402,3 +402,44 @@ int se_close_storage(struct se_if_device_ctx *dev_ctx, u32 storage_hdl)
 				      priv->if_defs->fw_api_ver);
 	return ret;
 }
+
+/**
+ * ele_init_fw() - initialize the HSM services of the ELE firmware.
+ * @priv: pointer to the SE interface private data.
+ *
+ * The ELE answers every session open with SAB_NOT_READY until its firmware
+ * is initialized, which nothing on Linux does but the kernel: NXP's BSP
+ * driver sends ELE_INIT_FW_REQ when it probes the i.MX93 HSM interface, and
+ * userspace may not.
+ *
+ * Return: 0 on success, negative errno on failure.
+ */
+int ele_init_fw(struct se_if_priv *priv)
+{
+	int ret;
+
+	if (!priv)
+		return -EINVAL;
+
+	struct se_api_msg *tx_msg __free(kfree) = kzalloc(ELE_INIT_FW_REQ_SZ,
+							  GFP_KERNEL);
+	if (!tx_msg)
+		return -ENOMEM;
+
+	struct se_api_msg *rx_msg __free(kfree) = kzalloc(ELE_INIT_FW_RSP_SZ,
+							  GFP_KERNEL);
+	if (!rx_msg)
+		return -ENOMEM;
+
+	se_fill_cmd_msg_hdr(priv, (struct se_msg_hdr *)&tx_msg->header,
+			    ELE_INIT_FW_REQ, ELE_INIT_FW_REQ_SZ, false);
+
+	ret = ele_msg_send_rcv(priv->priv_dev_ctx, tx_msg, ELE_INIT_FW_REQ_SZ,
+			       rx_msg, ELE_INIT_FW_RSP_SZ, NULL);
+	if (ret < 0)
+		return ret;
+
+	return se_val_rsp_hdr_n_status(priv->priv_dev_ctx, rx_msg,
+				       ELE_INIT_FW_REQ, ELE_INIT_FW_RSP_SZ,
+				       priv->if_defs->fw_api_ver);
+}

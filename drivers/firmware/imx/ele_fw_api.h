@@ -23,6 +23,9 @@
  * distinct from the base-API ELE_GET_INFO_REQ (0xda) in ele_base_msg.h.
  */
 #define ELE_FW_GET_INFO_REQ             0x16u
+#define ELE_INIT_FW_REQ                 0x17u
+#define ELE_INIT_FW_REQ_SZ              0x04u
+#define ELE_INIT_FW_RSP_SZ              0x08u
 #define ELE_KEY_STORE_OPEN_REQ          0x30u
 #define ELE_KEY_STORE_CLOSE_REQ         0x31u
 #define ELE_KEY_MGMT_OPEN_REQ           0x40u
@@ -98,6 +101,7 @@ int fw_api_specific_ops(struct se_if_device_ctx *dev_ctx, struct se_api_msg *rx_
 			bool is_cmd_interrupted);
 void cmd_receiver_specific_ops(struct se_if_device_ctx *dev_ctx,
 			       struct se_api_msg *rx_msg);
+int ele_init_fw(struct se_if_priv *priv);
 int se_close_session(struct se_if_device_ctx *dev_ctx, u32 session_hdl);
 int se_close_storage(struct se_if_device_ctx *dev_ctx, u32 storage_hdl);
 
