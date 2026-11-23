@@ -66,6 +66,32 @@ parts:
     prime:
       - -*
 
+  # Provide the initrd for Ubuntu Core.
+  # The initrd includes important things such as snap-bootstrap which
+  # orchestrates the entire Ubuntu Core installation process. The documentation
+  # for this tool can be found here:
+  # https://github.com/snapcore/snapd/blob/master/cmd/snap-bootstrap/README.md
+  #
+  # The boot storage (UFS), device mapper, dm-crypt and OP-TEE are built into
+  # the kernel, so the initrd needs no modules nor firmware to reach the root.
+  initrd:
+    after:
+      - kernel
+      - test-signing-keys
+    plugin: initrd
+    initrd-build-efi-image: true
+    initrd-efi-image-key:  "Canonical-dev.key"
+    initrd-efi-image-cert: "Canonical-dev.crt"
+    initrd-modules:
+      - nls_iso8859-1
+      - rtc-pm8xxx
+      - tcsrcc_x1e80100
+    initrd-firmware:
+      - qcom/qcs6490/qupv3fw.elf.zst
+      - qcom/sa8775p/qupv3fw.elf.zst
+    prime:
+      - -kernel.efi-*
+
 build-packages:
   - bison
   - ccache
