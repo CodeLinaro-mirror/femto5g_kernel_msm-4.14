@@ -1,0 +1,524 @@
+/*
+ * Ubuntu Core FIT image source file with the FDT blobs of the
+ * X1P42100 (Purwa) SoC, dtbs/dtbs-x1p42100.img
+ * of the kernel snap. Supported boards: IQ-X5121 EVK.
+ *
+ * U-Boot of the gadget snaps loads it, verifies the signature of its board's
+ * configuration, and boots the slot's kernel.efi, the UKI of the kernel and
+ * the initrd, with bootefi and that device tree (ADR-0080 of core-base). UEFI
+ * Secure Boot verifies the UKI; this signature is what protects the device
+ * tree, which U-Boot fixes up on every boot and so is not measured.
+ *
+ * There is one FIT image per SoC, dtbs/dtbs-<soc>.img, built from
+ * snap/local/dtbs-<soc>.its, so a gadget loads only the device trees of its
+ * own SoC. Each carries every device tree the kernel builds for that SoC, not
+ * only those of the supported boards. The kernel snap's dtbs are pruned to
+ * the ones the dtbs-*.its name, see prune-kernel-dtbs.sh, and the firmware is
+ * trimmed to what they use.
+ *
+ * The configuration names are the file names of the blobs, and what U-Boot of
+ * the gadget snaps boots (fit_config in its board env). A board comes as it is
+ * and, where the kernel builds one, in EL2: with TF-A in place of the Qualcomm
+ * TrustZone there is no Gunyah, and Linux runs in EL2. An overlay is a
+ * configuration of its own, for U-Boot to apply on top of a board's,
+ * <board>.dtb#<overlay>.dtbo.
+ *
+ * The FDT blobs have no load address: U-Boot uses them where they are in the
+ * FIT image, instead of copying them to an address which may be reserved
+ * memory on this SoC.
+ */
+
+/dts-v1/;
+
+/ {
+	description = "Ubuntu Core FDT blobs for X1P42100 (Purwa)";
+	#address-cells = <1>;
+	images {
+		fdt-purwa-camx-el2 {
+			description = "Qualcomm Technologies, Inc. Purwa IoT EVK, Linux in EL2 (purwa-camx-el2)";
+			data = /incbin/("./dtbs/qcom/purwa-camx-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-purwa-camx-el2 {
+			description = "purwa-camx-el2 overlay";
+			data = /incbin/("./dtbs/qcom/purwa-camx-el2.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-purwa-evk-camx {
+			description = "Qualcomm Technologies, Inc. Purwa IoT EVK (purwa-evk-camx)";
+			data = /incbin/("./dtbs/qcom/purwa-evk-camx.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-purwa-evk-camx {
+			description = "purwa-evk-camx overlay";
+			data = /incbin/("./dtbs/qcom/purwa-evk-camx.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-purwa-iot-evk-el2 {
+			description = "Qualcomm Technologies, Inc. Purwa IoT EVK, Linux in EL2 (purwa-iot-evk-el2)";
+			data = /incbin/("./dtbs/qcom/purwa-iot-evk-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-purwa-iot-evk {
+			description = "Qualcomm Technologies, Inc. Purwa IoT EVK (purwa-iot-evk)";
+			data = /incbin/("./dtbs/qcom/purwa-iot-evk.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-purwa-staging {
+			description = "purwa-staging overlay";
+			data = /incbin/("./dtbs/qcom/purwa-staging.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-acer-swift-go14-01-el2 {
+			description = "Acer Swift Go 14 AI (SFG14-01), Linux in EL2 (x1p42100-acer-swift-go14-01-el2)";
+			data = /incbin/("./dtbs/qcom/x1p42100-acer-swift-go14-01-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-acer-swift-go14-01 {
+			description = "Acer Swift Go 14 AI (SFG14-01) (x1p42100-acer-swift-go14-01)";
+			data = /incbin/("./dtbs/qcom/x1p42100-acer-swift-go14-01.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-asus-vivobook-s15-el2 {
+			description = "ASUS Vivobook S 15 X1P-42-100, Linux in EL2 (x1p42100-asus-vivobook-s15-el2)";
+			data = /incbin/("./dtbs/qcom/x1p42100-asus-vivobook-s15-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-asus-vivobook-s15 {
+			description = "ASUS Vivobook S 15 X1P-42-100 (x1p42100-asus-vivobook-s15)";
+			data = /incbin/("./dtbs/qcom/x1p42100-asus-vivobook-s15.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-asus-zenbook-a14-el2 {
+			description = "ASUS Zenbook A14 (UX3407QA), Linux in EL2 (x1p42100-asus-zenbook-a14-el2)";
+			data = /incbin/("./dtbs/qcom/x1p42100-asus-zenbook-a14-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-asus-zenbook-a14-lcd-el2 {
+			description = "ASUS Zenbook A14 (UX3407QA, LCD), Linux in EL2 (x1p42100-asus-zenbook-a14-lcd-el2)";
+			data = /incbin/("./dtbs/qcom/x1p42100-asus-zenbook-a14-lcd-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-asus-zenbook-a14-lcd {
+			description = "ASUS Zenbook A14 (UX3407QA, LCD) (x1p42100-asus-zenbook-a14-lcd)";
+			data = /incbin/("./dtbs/qcom/x1p42100-asus-zenbook-a14-lcd.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-asus-zenbook-a14 {
+			description = "ASUS Zenbook A14 (UX3407QA) (x1p42100-asus-zenbook-a14)";
+			data = /incbin/("./dtbs/qcom/x1p42100-asus-zenbook-a14.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-crd-el2 {
+			description = "Qualcomm Technologies, Inc. X1P42100 CRD, Linux in EL2 (x1p42100-crd-el2)";
+			data = /incbin/("./dtbs/qcom/x1p42100-crd-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-crd {
+			description = "Qualcomm Technologies, Inc. X1P42100 CRD (x1p42100-crd)";
+			data = /incbin/("./dtbs/qcom/x1p42100-crd.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-hp-elitebook-6-g1q-el2 {
+			description = "HP EliteBook 6 G1q 14 inch Notebook Next Gen AI PC, Linux in EL2 (x1p42100-hp-elitebook-6-g1q-el2)";
+			data = /incbin/("./dtbs/qcom/x1p42100-hp-elitebook-6-g1q-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-hp-elitebook-6-g1q {
+			description = "HP EliteBook 6 G1q 14 inch Notebook Next Gen AI PC (x1p42100-hp-elitebook-6-g1q)";
+			data = /incbin/("./dtbs/qcom/x1p42100-hp-elitebook-6-g1q.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-hp-omnibook-x14-el2 {
+			description = "HP Omnibook X 14-fe1, Linux in EL2 (x1p42100-hp-omnibook-x14-el2)";
+			data = /incbin/("./dtbs/qcom/x1p42100-hp-omnibook-x14-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-hp-omnibook-x14 {
+			description = "HP Omnibook X 14-fe1 (x1p42100-hp-omnibook-x14)";
+			data = /incbin/("./dtbs/qcom/x1p42100-hp-omnibook-x14.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-lenovo-thinkbook-16-el2 {
+			description = "Lenovo ThinkBook 16 Gen 7 QOY, Linux in EL2 (x1p42100-lenovo-thinkbook-16-el2)";
+			data = /incbin/("./dtbs/qcom/x1p42100-lenovo-thinkbook-16-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p42100-lenovo-thinkbook-16 {
+			description = "Lenovo ThinkBook 16 Gen 7 QOY (x1p42100-lenovo-thinkbook-16)";
+			data = /incbin/("./dtbs/qcom/x1p42100-lenovo-thinkbook-16.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+	};
+
+	configurations {
+		default = "purwa-iot-evk-el2.dtb";
+
+		purwa-camx-el2.dtb {
+			description = "Qualcomm Technologies, Inc. Purwa IoT EVK, Linux in EL2 (purwa-camx-el2)";
+			fdt = "fdt-purwa-camx-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		purwa-camx-el2.dtbo {
+			description = "purwa-camx-el2 overlay";
+			fdt = "fdto-purwa-camx-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		purwa-evk-camx.dtb {
+			description = "Qualcomm Technologies, Inc. Purwa IoT EVK (purwa-evk-camx)";
+			fdt = "fdt-purwa-evk-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		purwa-evk-camx.dtbo {
+			description = "purwa-evk-camx overlay";
+			fdt = "fdto-purwa-evk-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		purwa-iot-evk-el2.dtb {
+			description = "Qualcomm Technologies, Inc. Purwa IoT EVK, Linux in EL2 (purwa-iot-evk-el2)";
+			fdt = "fdt-purwa-iot-evk-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		purwa-iot-evk.dtb {
+			description = "Qualcomm Technologies, Inc. Purwa IoT EVK (purwa-iot-evk)";
+			fdt = "fdt-purwa-iot-evk";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		purwa-staging.dtbo {
+			description = "purwa-staging overlay";
+			fdt = "fdto-purwa-staging";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-acer-swift-go14-01-el2.dtb {
+			description = "Acer Swift Go 14 AI (SFG14-01), Linux in EL2 (x1p42100-acer-swift-go14-01-el2)";
+			fdt = "fdt-x1p42100-acer-swift-go14-01-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-acer-swift-go14-01.dtb {
+			description = "Acer Swift Go 14 AI (SFG14-01) (x1p42100-acer-swift-go14-01)";
+			fdt = "fdt-x1p42100-acer-swift-go14-01";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-asus-vivobook-s15-el2.dtb {
+			description = "ASUS Vivobook S 15 X1P-42-100, Linux in EL2 (x1p42100-asus-vivobook-s15-el2)";
+			fdt = "fdt-x1p42100-asus-vivobook-s15-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-asus-vivobook-s15.dtb {
+			description = "ASUS Vivobook S 15 X1P-42-100 (x1p42100-asus-vivobook-s15)";
+			fdt = "fdt-x1p42100-asus-vivobook-s15";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-asus-zenbook-a14-el2.dtb {
+			description = "ASUS Zenbook A14 (UX3407QA), Linux in EL2 (x1p42100-asus-zenbook-a14-el2)";
+			fdt = "fdt-x1p42100-asus-zenbook-a14-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-asus-zenbook-a14-lcd-el2.dtb {
+			description = "ASUS Zenbook A14 (UX3407QA, LCD), Linux in EL2 (x1p42100-asus-zenbook-a14-lcd-el2)";
+			fdt = "fdt-x1p42100-asus-zenbook-a14-lcd-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-asus-zenbook-a14-lcd.dtb {
+			description = "ASUS Zenbook A14 (UX3407QA, LCD) (x1p42100-asus-zenbook-a14-lcd)";
+			fdt = "fdt-x1p42100-asus-zenbook-a14-lcd";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-asus-zenbook-a14.dtb {
+			description = "ASUS Zenbook A14 (UX3407QA) (x1p42100-asus-zenbook-a14)";
+			fdt = "fdt-x1p42100-asus-zenbook-a14";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-crd-el2.dtb {
+			description = "Qualcomm Technologies, Inc. X1P42100 CRD, Linux in EL2 (x1p42100-crd-el2)";
+			fdt = "fdt-x1p42100-crd-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-crd.dtb {
+			description = "Qualcomm Technologies, Inc. X1P42100 CRD (x1p42100-crd)";
+			fdt = "fdt-x1p42100-crd";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-hp-elitebook-6-g1q-el2.dtb {
+			description = "HP EliteBook 6 G1q 14 inch Notebook Next Gen AI PC, Linux in EL2 (x1p42100-hp-elitebook-6-g1q-el2)";
+			fdt = "fdt-x1p42100-hp-elitebook-6-g1q-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-hp-elitebook-6-g1q.dtb {
+			description = "HP EliteBook 6 G1q 14 inch Notebook Next Gen AI PC (x1p42100-hp-elitebook-6-g1q)";
+			fdt = "fdt-x1p42100-hp-elitebook-6-g1q";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-hp-omnibook-x14-el2.dtb {
+			description = "HP Omnibook X 14-fe1, Linux in EL2 (x1p42100-hp-omnibook-x14-el2)";
+			fdt = "fdt-x1p42100-hp-omnibook-x14-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-hp-omnibook-x14.dtb {
+			description = "HP Omnibook X 14-fe1 (x1p42100-hp-omnibook-x14)";
+			fdt = "fdt-x1p42100-hp-omnibook-x14";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-lenovo-thinkbook-16-el2.dtb {
+			description = "Lenovo ThinkBook 16 Gen 7 QOY, Linux in EL2 (x1p42100-lenovo-thinkbook-16-el2)";
+			fdt = "fdt-x1p42100-lenovo-thinkbook-16-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p42100-lenovo-thinkbook-16.dtb {
+			description = "Lenovo ThinkBook 16 Gen 7 QOY (x1p42100-lenovo-thinkbook-16)";
+			fdt = "fdt-x1p42100-lenovo-thinkbook-16";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+	};
+};

@@ -1,0 +1,461 @@
+/*
+ * Ubuntu Core FIT image source file with the FDT blobs of the
+ * QCS6490 / QCM6490 / QCS5430 (Kodiak) SoC, dtbs/dtbs-qcs6490.img
+ * of the kernel snap. Supported boards: RB3 Gen 2 Vision Kit and Lite, RUBIK Pi 3.
+ *
+ * U-Boot of the gadget snaps loads it, verifies the signature of its board's
+ * configuration, and boots the slot's kernel.efi, the UKI of the kernel and
+ * the initrd, with bootefi and that device tree (ADR-0080 of core-base). UEFI
+ * Secure Boot verifies the UKI; this signature is what protects the device
+ * tree, which U-Boot fixes up on every boot and so is not measured.
+ *
+ * There is one FIT image per SoC, dtbs/dtbs-<soc>.img, built from
+ * snap/local/dtbs-<soc>.its, so a gadget loads only the device trees of its
+ * own SoC. Each carries every device tree the kernel builds for that SoC, not
+ * only those of the supported boards. The kernel snap's dtbs are pruned to
+ * the ones the dtbs-*.its name, see prune-kernel-dtbs.sh, and the firmware is
+ * trimmed to what they use.
+ *
+ * The configuration names are the file names of the blobs, and what U-Boot of
+ * the gadget snaps boots (fit_config in its board env). A board comes as it is
+ * and, where the kernel builds one, in EL2: with TF-A in place of the Qualcomm
+ * TrustZone there is no Gunyah, and Linux runs in EL2. An overlay is a
+ * configuration of its own, for U-Boot to apply on top of a board's,
+ * <board>.dtb#<overlay>.dtbo.
+ *
+ * The FDT blobs have no load address: U-Boot uses them where they are in the
+ * FIT image, instead of copying them to an address which may be reserved
+ * memory on this SoC.
+ */
+
+/dts-v1/;
+
+/ {
+	description = "Ubuntu Core FDT blobs for QCS6490 / QCM6490 / QCS5430 (Kodiak)";
+	#address-cells = <1>;
+	images {
+		fdto-kodiak-staging {
+			description = "kodiak-staging overlay";
+			data = /incbin/("./dtbs/qcom/kodiak-staging.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcm6490-fairphone-fp5 {
+			description = "Fairphone 5 (qcm6490-fairphone-fp5)";
+			data = /incbin/("./dtbs/qcom/qcm6490-fairphone-fp5.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcm6490-idp {
+			description = "Qualcomm Technologies, Inc. QCM6490 IDP (qcm6490-idp)";
+			data = /incbin/("./dtbs/qcom/qcm6490-idp.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcm6490-particle-tachyon {
+			description = "Particle Tachyon (qcm6490-particle-tachyon)";
+			data = /incbin/("./dtbs/qcom/qcm6490-particle-tachyon.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcm6490-shift-otter {
+			description = "SHIFT SHIFTphone 8 (qcm6490-shift-otter)";
+			data = /incbin/("./dtbs/qcom/qcm6490-shift-otter.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs5430-fps-camx {
+			description = "Qualcomm Technologies, Inc. Robotics RB3gen2 (qcs5430-fps-camx)";
+			data = /incbin/("./dtbs/qcom/qcs5430-fps-camx.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs6490-radxa-dragon-q6a {
+			description = "Radxa Dragon Q6A (qcs6490-radxa-dragon-q6a)";
+			data = /incbin/("./dtbs/qcom/qcs6490-radxa-dragon-q6a.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs6490-rb3gen2-el2 {
+			description = "Qualcomm Technologies, Inc. Robotics RB3gen2, Linux in EL2 (qcs6490-rb3gen2-el2)";
+			data = /incbin/("./dtbs/qcom/qcs6490-rb3gen2-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-qcs6490-rb3gen2-industrial-mezzanine-staging {
+			description = "qcs6490-rb3gen2-industrial-mezzanine-staging overlay";
+			data = /incbin/("./dtbs/qcom/qcs6490-rb3gen2-industrial-mezzanine-staging.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs6490-rb3gen2-industrial-mezzanine {
+			description = "Qualcomm Technologies, Inc. Robotics RB3gen2 (qcs6490-rb3gen2-industrial-mezzanine)";
+			data = /incbin/("./dtbs/qcom/qcs6490-rb3gen2-industrial-mezzanine.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-qcs6490-rb3gen2-industrial-mezzanine {
+			description = "qcs6490-rb3gen2-industrial-mezzanine overlay";
+			data = /incbin/("./dtbs/qcom/qcs6490-rb3gen2-industrial-mezzanine.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-qcs6490-rb3gen2-staging {
+			description = "qcs6490-rb3gen2-staging overlay";
+			data = /incbin/("./dtbs/qcom/qcs6490-rb3gen2-staging.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs6490-rb3gen2-vision-mezzanine-camx {
+			description = "Qualcomm Technologies, Inc. Robotics RB3gen2 (qcs6490-rb3gen2-vision-mezzanine-camx)";
+			data = /incbin/("./dtbs/qcom/qcs6490-rb3gen2-vision-mezzanine-camx.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-qcs6490-rb3gen2-vision-mezzanine-camx {
+			description = "qcs6490-rb3gen2-vision-mezzanine-camx overlay";
+			data = /incbin/("./dtbs/qcom/qcs6490-rb3gen2-vision-mezzanine-camx.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs6490-rb3gen2-vision-mezzanine {
+			description = "Qualcomm Technologies, Inc. Robotics RB3gen2 (qcs6490-rb3gen2-vision-mezzanine)";
+			data = /incbin/("./dtbs/qcom/qcs6490-rb3gen2-vision-mezzanine.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-qcs6490-rb3gen2-vision-mezzanine {
+			description = "qcs6490-rb3gen2-vision-mezzanine overlay";
+			data = /incbin/("./dtbs/qcom/qcs6490-rb3gen2-vision-mezzanine.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs6490-rb3gen2 {
+			description = "Qualcomm Technologies, Inc. Robotics RB3gen2 (qcs6490-rb3gen2)";
+			data = /incbin/("./dtbs/qcom/qcs6490-rb3gen2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs6490-thundercomm-minipc-g1iot {
+			description = "Thundercomm AI Mini PC G1 IoT (qcs6490-thundercomm-minipc-g1iot)";
+			data = /incbin/("./dtbs/qcom/qcs6490-thundercomm-minipc-g1iot.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs6490-thundercomm-rubikpi3-el2 {
+			description = "Thundercomm RUBIK Pi 3, Linux in EL2 (qcs6490-thundercomm-rubikpi3-el2)";
+			data = /incbin/("./dtbs/qcom/qcs6490-thundercomm-rubikpi3-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs6490-thundercomm-rubikpi3 {
+			description = "Thundercomm RUBIK Pi 3 (qcs6490-thundercomm-rubikpi3)";
+			data = /incbin/("./dtbs/qcom/qcs6490-thundercomm-rubikpi3.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+	};
+
+	configurations {
+		default = "qcs6490-rb3gen2-el2.dtb";
+
+		kodiak-staging.dtbo {
+			description = "kodiak-staging overlay";
+			fdt = "fdto-kodiak-staging";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcm6490-fairphone-fp5.dtb {
+			description = "Fairphone 5 (qcm6490-fairphone-fp5)";
+			fdt = "fdt-qcm6490-fairphone-fp5";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcm6490-idp.dtb {
+			description = "Qualcomm Technologies, Inc. QCM6490 IDP (qcm6490-idp)";
+			fdt = "fdt-qcm6490-idp";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcm6490-particle-tachyon.dtb {
+			description = "Particle Tachyon (qcm6490-particle-tachyon)";
+			fdt = "fdt-qcm6490-particle-tachyon";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcm6490-shift-otter.dtb {
+			description = "SHIFT SHIFTphone 8 (qcm6490-shift-otter)";
+			fdt = "fdt-qcm6490-shift-otter";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs5430-fps-camx.dtb {
+			description = "Qualcomm Technologies, Inc. Robotics RB3gen2 (qcs5430-fps-camx)";
+			fdt = "fdt-qcs5430-fps-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs6490-radxa-dragon-q6a.dtb {
+			description = "Radxa Dragon Q6A (qcs6490-radxa-dragon-q6a)";
+			fdt = "fdt-qcs6490-radxa-dragon-q6a";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs6490-rb3gen2-el2.dtb {
+			description = "Qualcomm Technologies, Inc. Robotics RB3gen2, Linux in EL2 (qcs6490-rb3gen2-el2)";
+			fdt = "fdt-qcs6490-rb3gen2-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs6490-rb3gen2-industrial-mezzanine-staging.dtbo {
+			description = "qcs6490-rb3gen2-industrial-mezzanine-staging overlay";
+			fdt = "fdto-qcs6490-rb3gen2-industrial-mezzanine-staging";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs6490-rb3gen2-industrial-mezzanine.dtb {
+			description = "Qualcomm Technologies, Inc. Robotics RB3gen2 (qcs6490-rb3gen2-industrial-mezzanine)";
+			fdt = "fdt-qcs6490-rb3gen2-industrial-mezzanine";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs6490-rb3gen2-industrial-mezzanine.dtbo {
+			description = "qcs6490-rb3gen2-industrial-mezzanine overlay";
+			fdt = "fdto-qcs6490-rb3gen2-industrial-mezzanine";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs6490-rb3gen2-staging.dtbo {
+			description = "qcs6490-rb3gen2-staging overlay";
+			fdt = "fdto-qcs6490-rb3gen2-staging";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs6490-rb3gen2-vision-mezzanine-camx.dtb {
+			description = "Qualcomm Technologies, Inc. Robotics RB3gen2 (qcs6490-rb3gen2-vision-mezzanine-camx)";
+			fdt = "fdt-qcs6490-rb3gen2-vision-mezzanine-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs6490-rb3gen2-vision-mezzanine-camx.dtbo {
+			description = "qcs6490-rb3gen2-vision-mezzanine-camx overlay";
+			fdt = "fdto-qcs6490-rb3gen2-vision-mezzanine-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs6490-rb3gen2-vision-mezzanine.dtb {
+			description = "Qualcomm Technologies, Inc. Robotics RB3gen2 (qcs6490-rb3gen2-vision-mezzanine)";
+			fdt = "fdt-qcs6490-rb3gen2-vision-mezzanine";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs6490-rb3gen2-vision-mezzanine.dtbo {
+			description = "qcs6490-rb3gen2-vision-mezzanine overlay";
+			fdt = "fdto-qcs6490-rb3gen2-vision-mezzanine";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs6490-rb3gen2.dtb {
+			description = "Qualcomm Technologies, Inc. Robotics RB3gen2 (qcs6490-rb3gen2)";
+			fdt = "fdt-qcs6490-rb3gen2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs6490-thundercomm-minipc-g1iot.dtb {
+			description = "Thundercomm AI Mini PC G1 IoT (qcs6490-thundercomm-minipc-g1iot)";
+			fdt = "fdt-qcs6490-thundercomm-minipc-g1iot";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs6490-thundercomm-rubikpi3-el2.dtb {
+			description = "Thundercomm RUBIK Pi 3, Linux in EL2 (qcs6490-thundercomm-rubikpi3-el2)";
+			fdt = "fdt-qcs6490-thundercomm-rubikpi3-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs6490-thundercomm-rubikpi3.dtb {
+			description = "Thundercomm RUBIK Pi 3 (qcs6490-thundercomm-rubikpi3)";
+			fdt = "fdt-qcs6490-thundercomm-rubikpi3";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+	};
+};

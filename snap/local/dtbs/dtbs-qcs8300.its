@@ -1,0 +1,461 @@
+/*
+ * Ubuntu Core FIT image source file with the FDT blobs of the
+ * QCS8300 / QCS8275 (Monaco) SoC, dtbs/dtbs-qcs8300.img
+ * of the kernel snap. Supported boards: IQ-8275 EVK, Arduino VENTUNO Q.
+ *
+ * U-Boot of the gadget snaps loads it, verifies the signature of its board's
+ * configuration, and boots the slot's kernel.efi, the UKI of the kernel and
+ * the initrd, with bootefi and that device tree (ADR-0080 of core-base). UEFI
+ * Secure Boot verifies the UKI; this signature is what protects the device
+ * tree, which U-Boot fixes up on every boot and so is not measured.
+ *
+ * There is one FIT image per SoC, dtbs/dtbs-<soc>.img, built from
+ * snap/local/dtbs-<soc>.its, so a gadget loads only the device trees of its
+ * own SoC. Each carries every device tree the kernel builds for that SoC, not
+ * only those of the supported boards. The kernel snap's dtbs are pruned to
+ * the ones the dtbs-*.its name, see prune-kernel-dtbs.sh, and the firmware is
+ * trimmed to what they use.
+ *
+ * The configuration names are the file names of the blobs, and what U-Boot of
+ * the gadget snaps boots (fit_config in its board env). A board comes as it is
+ * and, where the kernel builds one, in EL2: with TF-A in place of the Qualcomm
+ * TrustZone there is no Gunyah, and Linux runs in EL2. An overlay is a
+ * configuration of its own, for U-Boot to apply on top of a board's,
+ * <board>.dtb#<overlay>.dtbo.
+ *
+ * The FDT blobs have no load address: U-Boot uses them where they are in the
+ * FIT image, instead of copying them to an address which may be reserved
+ * memory on this SoC.
+ */
+
+/dts-v1/;
+
+/ {
+	description = "Ubuntu Core FDT blobs for QCS8300 / QCS8275 (Monaco)";
+	#address-cells = <1>;
+	images {
+		fdt-monaco-arduino-monza {
+			description = "Arduino VENTUNO Q (monaco-arduino-monza)";
+			data = /incbin/("./dtbs/qcom/monaco-arduino-monza.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-monaco-camx-el2 {
+			description = "Qualcomm Technologies, Inc. Monaco EVK, Linux in EL2 (monaco-camx-el2)";
+			data = /incbin/("./dtbs/qcom/monaco-camx-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-monaco-camx-el2 {
+			description = "monaco-camx-el2 overlay";
+			data = /incbin/("./dtbs/qcom/monaco-camx-el2.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-monaco-el2 {
+			description = "monaco-el2 overlay";
+			data = /incbin/("./dtbs/qcom/monaco-el2.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-monaco-evk-camera-imx577 {
+			description = "Qualcomm Technologies, Inc. Monaco EVK (monaco-evk-camera-imx577)";
+			data = /incbin/("./dtbs/qcom/monaco-evk-camera-imx577.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-monaco-evk-camera-imx577 {
+			description = "monaco-evk-camera-imx577 overlay";
+			data = /incbin/("./dtbs/qcom/monaco-evk-camera-imx577.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-monaco-evk-camx {
+			description = "Qualcomm Technologies, Inc. Monaco EVK (monaco-evk-camx)";
+			data = /incbin/("./dtbs/qcom/monaco-evk-camx.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-monaco-evk-camx {
+			description = "monaco-evk-camx overlay";
+			data = /incbin/("./dtbs/qcom/monaco-evk-camx.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-monaco-evk-el2 {
+			description = "Qualcomm Technologies, Inc. Monaco EVK, Linux in EL2 (monaco-evk-el2)";
+			data = /incbin/("./dtbs/qcom/monaco-evk-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-monaco-evk-emmc {
+			description = "Qualcomm Technologies, Inc. Monaco EVK (monaco-evk-emmc)";
+			data = /incbin/("./dtbs/qcom/monaco-evk-emmc.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-monaco-evk-ifp-mezzanine {
+			description = "Qualcomm Technologies, Inc. Monaco-EVK IFP Mezzanine (monaco-evk-ifp-mezzanine)";
+			data = /incbin/("./dtbs/qcom/monaco-evk-ifp-mezzanine.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-monaco-evk-ifp-mezzanine {
+			description = "monaco-evk-ifp-mezzanine overlay";
+			data = /incbin/("./dtbs/qcom/monaco-evk-ifp-mezzanine.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-monaco-evk-sd-card {
+			description = "Qualcomm Technologies, Inc. Monaco EVK (monaco-evk-sd-card)";
+			data = /incbin/("./dtbs/qcom/monaco-evk-sd-card.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-monaco-evk-staging {
+			description = "monaco-evk-staging overlay";
+			data = /incbin/("./dtbs/qcom/monaco-evk-staging.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-monaco-evk {
+			description = "Qualcomm Technologies, Inc. Monaco EVK (monaco-evk)";
+			data = /incbin/("./dtbs/qcom/monaco-evk.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-monaco-staging {
+			description = "monaco-staging overlay";
+			data = /incbin/("./dtbs/qcom/monaco-staging.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs8300-ride-camx {
+			description = "Qualcomm Technologies, Inc. QCS8300 Ride (qcs8300-ride-camx)";
+			data = /incbin/("./dtbs/qcom/qcs8300-ride-camx.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-qcs8300-ride-camx {
+			description = "qcs8300-ride-camx overlay";
+			data = /incbin/("./dtbs/qcom/qcs8300-ride-camx.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs8300-ride-el2 {
+			description = "Qualcomm Technologies, Inc. QCS8300 Ride, Linux in EL2 (qcs8300-ride-el2)";
+			data = /incbin/("./dtbs/qcom/qcs8300-ride-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs8300-ride {
+			description = "Qualcomm Technologies, Inc. QCS8300 Ride (qcs8300-ride)";
+			data = /incbin/("./dtbs/qcom/qcs8300-ride.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+	};
+
+	configurations {
+		default = "monaco-evk-el2.dtb";
+
+		monaco-arduino-monza.dtb {
+			description = "Arduino VENTUNO Q (monaco-arduino-monza)";
+			fdt = "fdt-monaco-arduino-monza";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		monaco-camx-el2.dtb {
+			description = "Qualcomm Technologies, Inc. Monaco EVK, Linux in EL2 (monaco-camx-el2)";
+			fdt = "fdt-monaco-camx-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		monaco-camx-el2.dtbo {
+			description = "monaco-camx-el2 overlay";
+			fdt = "fdto-monaco-camx-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		monaco-el2.dtbo {
+			description = "monaco-el2 overlay";
+			fdt = "fdto-monaco-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		monaco-evk-camera-imx577.dtb {
+			description = "Qualcomm Technologies, Inc. Monaco EVK (monaco-evk-camera-imx577)";
+			fdt = "fdt-monaco-evk-camera-imx577";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		monaco-evk-camera-imx577.dtbo {
+			description = "monaco-evk-camera-imx577 overlay";
+			fdt = "fdto-monaco-evk-camera-imx577";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		monaco-evk-camx.dtb {
+			description = "Qualcomm Technologies, Inc. Monaco EVK (monaco-evk-camx)";
+			fdt = "fdt-monaco-evk-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		monaco-evk-camx.dtbo {
+			description = "monaco-evk-camx overlay";
+			fdt = "fdto-monaco-evk-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		monaco-evk-el2.dtb {
+			description = "Qualcomm Technologies, Inc. Monaco EVK, Linux in EL2 (monaco-evk-el2)";
+			fdt = "fdt-monaco-evk-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		monaco-evk-emmc.dtb {
+			description = "Qualcomm Technologies, Inc. Monaco EVK (monaco-evk-emmc)";
+			fdt = "fdt-monaco-evk-emmc";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		monaco-evk-ifp-mezzanine.dtb {
+			description = "Qualcomm Technologies, Inc. Monaco-EVK IFP Mezzanine (monaco-evk-ifp-mezzanine)";
+			fdt = "fdt-monaco-evk-ifp-mezzanine";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		monaco-evk-ifp-mezzanine.dtbo {
+			description = "monaco-evk-ifp-mezzanine overlay";
+			fdt = "fdto-monaco-evk-ifp-mezzanine";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		monaco-evk-sd-card.dtb {
+			description = "Qualcomm Technologies, Inc. Monaco EVK (monaco-evk-sd-card)";
+			fdt = "fdt-monaco-evk-sd-card";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		monaco-evk-staging.dtbo {
+			description = "monaco-evk-staging overlay";
+			fdt = "fdto-monaco-evk-staging";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		monaco-evk.dtb {
+			description = "Qualcomm Technologies, Inc. Monaco EVK (monaco-evk)";
+			fdt = "fdt-monaco-evk";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		monaco-staging.dtbo {
+			description = "monaco-staging overlay";
+			fdt = "fdto-monaco-staging";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs8300-ride-camx.dtb {
+			description = "Qualcomm Technologies, Inc. QCS8300 Ride (qcs8300-ride-camx)";
+			fdt = "fdt-qcs8300-ride-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs8300-ride-camx.dtbo {
+			description = "qcs8300-ride-camx overlay";
+			fdt = "fdto-qcs8300-ride-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs8300-ride-el2.dtb {
+			description = "Qualcomm Technologies, Inc. QCS8300 Ride, Linux in EL2 (qcs8300-ride-el2)";
+			fdt = "fdt-qcs8300-ride-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs8300-ride.dtb {
+			description = "Qualcomm Technologies, Inc. QCS8300 Ride (qcs8300-ride)";
+			fdt = "fdt-qcs8300-ride";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+	};
+};

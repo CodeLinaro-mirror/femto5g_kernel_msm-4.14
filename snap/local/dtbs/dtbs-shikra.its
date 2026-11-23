@@ -1,0 +1,167 @@
+/*
+ * Ubuntu Core FIT image source file with the FDT blobs of the
+ * Shikra SoC, dtbs/dtbs-shikra.img
+ * of the kernel snap. Supported boards: IQ-2 EVK.
+ *
+ * U-Boot of the gadget snaps loads it, verifies the signature of its board's
+ * configuration, and boots the slot's kernel.efi, the UKI of the kernel and
+ * the initrd, with bootefi and that device tree (ADR-0080 of core-base). UEFI
+ * Secure Boot verifies the UKI; this signature is what protects the device
+ * tree, which U-Boot fixes up on every boot and so is not measured.
+ *
+ * There is one FIT image per SoC, dtbs/dtbs-<soc>.img, built from
+ * snap/local/dtbs-<soc>.its, so a gadget loads only the device trees of its
+ * own SoC. Each carries every device tree the kernel builds for that SoC, not
+ * only those of the supported boards. The kernel snap's dtbs are pruned to
+ * the ones the dtbs-*.its name, see prune-kernel-dtbs.sh, and the firmware is
+ * trimmed to what they use.
+ *
+ * The configuration names are the file names of the blobs, and what U-Boot of
+ * the gadget snaps boots (fit_config in its board env). A board comes as it is
+ * and, where the kernel builds one, in EL2: with TF-A in place of the Qualcomm
+ * TrustZone there is no Gunyah, and Linux runs in EL2. An overlay is a
+ * configuration of its own, for U-Boot to apply on top of a board's,
+ * <board>.dtb#<overlay>.dtbo.
+ *
+ * The FDT blobs have no load address: U-Boot uses them where they are in the
+ * FIT image, instead of copying them to an address which may be reserved
+ * memory on this SoC.
+ */
+
+/dts-v1/;
+
+/ {
+	description = "Ubuntu Core FDT blobs for Shikra";
+	#address-cells = <1>;
+	images {
+		fdt-shikra-cqm-evk-imx577-camera {
+			description = "Qualcomm Technologies, Inc. Shikra CQM EVK (shikra-cqm-evk-imx577-camera)";
+			data = /incbin/("./dtbs/qcom/shikra-cqm-evk-imx577-camera.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-shikra-cqm-evk {
+			description = "Qualcomm Technologies, Inc. Shikra CQM EVK (shikra-cqm-evk)";
+			data = /incbin/("./dtbs/qcom/shikra-cqm-evk.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-shikra-cqs-evk-imx577-camera {
+			description = "Qualcomm Technologies, Inc. Shikra CQS EVK (shikra-cqs-evk-imx577-camera)";
+			data = /incbin/("./dtbs/qcom/shikra-cqs-evk-imx577-camera.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-shikra-cqs-evk {
+			description = "Qualcomm Technologies, Inc. Shikra CQS EVK (shikra-cqs-evk)";
+			data = /incbin/("./dtbs/qcom/shikra-cqs-evk.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-shikra-iqs-evk-imx577-camera {
+			description = "Qualcomm Technologies, Inc. Shikra IQS EVK (shikra-iqs-evk-imx577-camera)";
+			data = /incbin/("./dtbs/qcom/shikra-iqs-evk-imx577-camera.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-shikra-iqs-evk {
+			description = "Qualcomm Technologies, Inc. Shikra IQS EVK (shikra-iqs-evk)";
+			data = /incbin/("./dtbs/qcom/shikra-iqs-evk.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+	};
+
+	configurations {
+		default = "shikra-iqs-evk.dtb";
+
+		shikra-cqm-evk-imx577-camera.dtb {
+			description = "Qualcomm Technologies, Inc. Shikra CQM EVK (shikra-cqm-evk-imx577-camera)";
+			fdt = "fdt-shikra-cqm-evk-imx577-camera";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		shikra-cqm-evk.dtb {
+			description = "Qualcomm Technologies, Inc. Shikra CQM EVK (shikra-cqm-evk)";
+			fdt = "fdt-shikra-cqm-evk";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		shikra-cqs-evk-imx577-camera.dtb {
+			description = "Qualcomm Technologies, Inc. Shikra CQS EVK (shikra-cqs-evk-imx577-camera)";
+			fdt = "fdt-shikra-cqs-evk-imx577-camera";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		shikra-cqs-evk.dtb {
+			description = "Qualcomm Technologies, Inc. Shikra CQS EVK (shikra-cqs-evk)";
+			fdt = "fdt-shikra-cqs-evk";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		shikra-iqs-evk-imx577-camera.dtb {
+			description = "Qualcomm Technologies, Inc. Shikra IQS EVK (shikra-iqs-evk-imx577-camera)";
+			fdt = "fdt-shikra-iqs-evk-imx577-camera";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		shikra-iqs-evk.dtb {
+			description = "Qualcomm Technologies, Inc. Shikra IQS EVK (shikra-iqs-evk)";
+			fdt = "fdt-shikra-iqs-evk";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+	};
+};

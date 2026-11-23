@@ -175,6 +175,27 @@ parts:
     stage:
       - firmware
 
+  # The FIT image of the device trees U-Boot of the gadget snaps loads before it
+  # boots kernel.efi, dtbs.img, with a signed configuration per board, see
+  # snap/local/dtbs_arm64.its
+  dtbs-images:
+    after:
+      - kernel
+      - test-signing-keys
+    plugin: nil
+    override-build: |
+      # the sources refer to the blobs as ./dtbs/..., relative to the stage
+      mkdir -p "${CRAFT_PART_INSTALL}/dtbs"
+      for its in "${CRAFT_PROJECT_DIR}"/snap/local/dtbs/dtbs-*.its; do
+        name="$(basename "${its}" .its)"
+        cp "${its}" "${CRAFT_STAGE}/${name}.its"
+        mkimage \
+          -f "${CRAFT_STAGE}/${name}.its" \
+          -r "${CRAFT_PART_INSTALL}/dtbs/${name}.img" \
+          -k "${CRAFT_STAGE}/signing"
+        rm "${CRAFT_STAGE}/${name}.its"
+      done
+
 build-packages:
   - bison
   - ccache

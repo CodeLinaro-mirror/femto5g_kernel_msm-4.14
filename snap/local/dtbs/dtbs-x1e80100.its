@@ -1,0 +1,1028 @@
+/*
+ * Ubuntu Core FIT image source file with the FDT blobs of the
+ * X1E80100 and its X1E / X1P64100 bins (Hamoa) SoC, dtbs/dtbs-x1e80100.img
+ * of the kernel snap. Supported boards: IQ-X7181 EVK.
+ *
+ * U-Boot of the gadget snaps loads it, verifies the signature of its board's
+ * configuration, and boots the slot's kernel.efi, the UKI of the kernel and
+ * the initrd, with bootefi and that device tree (ADR-0080 of core-base). UEFI
+ * Secure Boot verifies the UKI; this signature is what protects the device
+ * tree, which U-Boot fixes up on every boot and so is not measured.
+ *
+ * There is one FIT image per SoC, dtbs/dtbs-<soc>.img, built from
+ * snap/local/dtbs-<soc>.its, so a gadget loads only the device trees of its
+ * own SoC. Each carries every device tree the kernel builds for that SoC, not
+ * only those of the supported boards. The kernel snap's dtbs are pruned to
+ * the ones the dtbs-*.its name, see prune-kernel-dtbs.sh, and the firmware is
+ * trimmed to what they use.
+ *
+ * The configuration names are the file names of the blobs, and what U-Boot of
+ * the gadget snaps boots (fit_config in its board env). A board comes as it is
+ * and, where the kernel builds one, in EL2: with TF-A in place of the Qualcomm
+ * TrustZone there is no Gunyah, and Linux runs in EL2. An overlay is a
+ * configuration of its own, for U-Boot to apply on top of a board's,
+ * <board>.dtb#<overlay>.dtbo.
+ *
+ * The FDT blobs have no load address: U-Boot uses them where they are in the
+ * FIT image, instead of copying them to an address which may be reserved
+ * memory on this SoC.
+ */
+
+/dts-v1/;
+
+/ {
+	description = "Ubuntu Core FDT blobs for X1E80100 and its X1E / X1P64100 bins (Hamoa)";
+	#address-cells = <1>;
+	images {
+		fdt-hamoa-advantech-som-db5830 {
+			description = "Advantech SOM-6820 on SOM-DB5830 (hamoa-advantech-som-db5830)";
+			data = /incbin/("./dtbs/qcom/hamoa-advantech-som-db5830.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-hamoa-camx-el2 {
+			description = "Qualcomm Technologies, Inc. Hamoa IoT EVK, Linux in EL2 (hamoa-camx-el2)";
+			data = /incbin/("./dtbs/qcom/hamoa-camx-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-hamoa-camx-el2 {
+			description = "hamoa-camx-el2 overlay";
+			data = /incbin/("./dtbs/qcom/hamoa-camx-el2.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-hamoa-evk-camx {
+			description = "Qualcomm Technologies, Inc. Hamoa IoT EVK (hamoa-evk-camx)";
+			data = /incbin/("./dtbs/qcom/hamoa-evk-camx.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-hamoa-evk-camx {
+			description = "hamoa-evk-camx overlay";
+			data = /incbin/("./dtbs/qcom/hamoa-evk-camx.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-hamoa-iot-evk-camera-imx577 {
+			description = "Qualcomm Technologies, Inc. Hamoa IoT EVK (hamoa-iot-evk-camera-imx577)";
+			data = /incbin/("./dtbs/qcom/hamoa-iot-evk-camera-imx577.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-hamoa-iot-evk-camera-imx577 {
+			description = "hamoa-iot-evk-camera-imx577 overlay";
+			data = /incbin/("./dtbs/qcom/hamoa-iot-evk-camera-imx577.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-hamoa-iot-evk-el2 {
+			description = "Qualcomm Technologies, Inc. Hamoa IoT EVK, Linux in EL2 (hamoa-iot-evk-el2)";
+			data = /incbin/("./dtbs/qcom/hamoa-iot-evk-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-hamoa-iot-evk {
+			description = "Qualcomm Technologies, Inc. Hamoa IoT EVK (hamoa-iot-evk)";
+			data = /incbin/("./dtbs/qcom/hamoa-iot-evk.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-hamoa-staging {
+			description = "hamoa-staging overlay";
+			data = /incbin/("./dtbs/qcom/hamoa-staging.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-x1-el2 {
+			description = "x1-el2 overlay";
+			data = /incbin/("./dtbs/qcom/x1-el2.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e001de-devkit-el2 {
+			description = "Qualcomm Technologies, Inc. X1E001DE Snapdragon Devkit for Windows, Linux in EL2 (x1e001de-devkit-el2)";
+			data = /incbin/("./dtbs/qcom/x1e001de-devkit-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e001de-devkit {
+			description = "Qualcomm Technologies, Inc. X1E001DE Snapdragon Devkit for Windows (x1e001de-devkit)";
+			data = /incbin/("./dtbs/qcom/x1e001de-devkit.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e78100-lenovo-thinkpad-t14s-el2 {
+			description = "Lenovo ThinkPad T14s Gen 6 (LCD), Linux in EL2 (x1e78100-lenovo-thinkpad-t14s-el2)";
+			data = /incbin/("./dtbs/qcom/x1e78100-lenovo-thinkpad-t14s-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e78100-lenovo-thinkpad-t14s-oled-el2 {
+			description = "Lenovo ThinkPad T14s Gen 6 (OLED), Linux in EL2 (x1e78100-lenovo-thinkpad-t14s-oled-el2)";
+			data = /incbin/("./dtbs/qcom/x1e78100-lenovo-thinkpad-t14s-oled-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e78100-lenovo-thinkpad-t14s-oled {
+			description = "Lenovo ThinkPad T14s Gen 6 (OLED) (x1e78100-lenovo-thinkpad-t14s-oled)";
+			data = /incbin/("./dtbs/qcom/x1e78100-lenovo-thinkpad-t14s-oled.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e78100-lenovo-thinkpad-t14s {
+			description = "Lenovo ThinkPad T14s Gen 6 (LCD) (x1e78100-lenovo-thinkpad-t14s)";
+			data = /incbin/("./dtbs/qcom/x1e78100-lenovo-thinkpad-t14s.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-asus-vivobook-s15-el2 {
+			description = "ASUS Vivobook S 15, Linux in EL2 (x1e80100-asus-vivobook-s15-el2)";
+			data = /incbin/("./dtbs/qcom/x1e80100-asus-vivobook-s15-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-asus-vivobook-s15 {
+			description = "ASUS Vivobook S 15 (x1e80100-asus-vivobook-s15)";
+			data = /incbin/("./dtbs/qcom/x1e80100-asus-vivobook-s15.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-asus-zenbook-a14-el2 {
+			description = "ASUS Zenbook A14 (UX3407RA), Linux in EL2 (x1e80100-asus-zenbook-a14-el2)";
+			data = /incbin/("./dtbs/qcom/x1e80100-asus-zenbook-a14-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-asus-zenbook-a14 {
+			description = "ASUS Zenbook A14 (UX3407RA) (x1e80100-asus-zenbook-a14)";
+			data = /incbin/("./dtbs/qcom/x1e80100-asus-zenbook-a14.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-crd-el2 {
+			description = "Qualcomm Technologies, Inc. X1E80100 CRD, Linux in EL2 (x1e80100-crd-el2)";
+			data = /incbin/("./dtbs/qcom/x1e80100-crd-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-crd {
+			description = "Qualcomm Technologies, Inc. X1E80100 CRD (x1e80100-crd)";
+			data = /incbin/("./dtbs/qcom/x1e80100-crd.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-dell-inspiron-14-plus-7441-el2 {
+			description = "Dell Inspiron 14 Plus 7441, Linux in EL2 (x1e80100-dell-inspiron-14-plus-7441-el2)";
+			data = /incbin/("./dtbs/qcom/x1e80100-dell-inspiron-14-plus-7441-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-dell-inspiron-14-plus-7441 {
+			description = "Dell Inspiron 14 Plus 7441 (x1e80100-dell-inspiron-14-plus-7441)";
+			data = /incbin/("./dtbs/qcom/x1e80100-dell-inspiron-14-plus-7441.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-dell-latitude-7455-el2 {
+			description = "Dell Latitude 7455, Linux in EL2 (x1e80100-dell-latitude-7455-el2)";
+			data = /incbin/("./dtbs/qcom/x1e80100-dell-latitude-7455-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-dell-latitude-7455 {
+			description = "Dell Latitude 7455 (x1e80100-dell-latitude-7455)";
+			data = /incbin/("./dtbs/qcom/x1e80100-dell-latitude-7455.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-dell-xps13-9345-el2 {
+			description = "Dell XPS 13 9345, Linux in EL2 (x1e80100-dell-xps13-9345-el2)";
+			data = /incbin/("./dtbs/qcom/x1e80100-dell-xps13-9345-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-dell-xps13-9345 {
+			description = "Dell XPS 13 9345 (x1e80100-dell-xps13-9345)";
+			data = /incbin/("./dtbs/qcom/x1e80100-dell-xps13-9345.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-hp-elitebook-ultra-g1q-el2 {
+			description = "HP EliteBook Ultra G1q, Linux in EL2 (x1e80100-hp-elitebook-ultra-g1q-el2)";
+			data = /incbin/("./dtbs/qcom/x1e80100-hp-elitebook-ultra-g1q-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-hp-elitebook-ultra-g1q {
+			description = "HP EliteBook Ultra G1q (x1e80100-hp-elitebook-ultra-g1q)";
+			data = /incbin/("./dtbs/qcom/x1e80100-hp-elitebook-ultra-g1q.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-hp-omnibook-x14-el2 {
+			description = "HP Omnibook X 14-fe0, Linux in EL2 (x1e80100-hp-omnibook-x14-el2)";
+			data = /incbin/("./dtbs/qcom/x1e80100-hp-omnibook-x14-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-hp-omnibook-x14 {
+			description = "HP Omnibook X 14-fe0 (x1e80100-hp-omnibook-x14)";
+			data = /incbin/("./dtbs/qcom/x1e80100-hp-omnibook-x14.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-lenovo-yoga-slim7x-el2 {
+			description = "Lenovo Yoga Slim 7x, Linux in EL2 (x1e80100-lenovo-yoga-slim7x-el2)";
+			data = /incbin/("./dtbs/qcom/x1e80100-lenovo-yoga-slim7x-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-lenovo-yoga-slim7x {
+			description = "Lenovo Yoga Slim 7x (x1e80100-lenovo-yoga-slim7x)";
+			data = /incbin/("./dtbs/qcom/x1e80100-lenovo-yoga-slim7x.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-medion-sprchrgd-14-s1-el2 {
+			description = "Medion SPRCHRGD 14 S1, Linux in EL2 (x1e80100-medion-sprchrgd-14-s1-el2)";
+			data = /incbin/("./dtbs/qcom/x1e80100-medion-sprchrgd-14-s1-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-medion-sprchrgd-14-s1 {
+			description = "Medion SPRCHRGD 14 S1 (x1e80100-medion-sprchrgd-14-s1)";
+			data = /incbin/("./dtbs/qcom/x1e80100-medion-sprchrgd-14-s1.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-microsoft-denali-oled-el2 {
+			description = "Microsoft Surface Pro 11th Edition (OLED), Linux in EL2 (x1e80100-microsoft-denali-oled-el2)";
+			data = /incbin/("./dtbs/qcom/x1e80100-microsoft-denali-oled-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-microsoft-denali-oled {
+			description = "Microsoft Surface Pro 11th Edition (OLED) (x1e80100-microsoft-denali-oled)";
+			data = /incbin/("./dtbs/qcom/x1e80100-microsoft-denali-oled.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-microsoft-romulus13-el2 {
+			description = "Microsoft Surface Laptop 7 (13.8 inch), Linux in EL2 (x1e80100-microsoft-romulus13-el2)";
+			data = /incbin/("./dtbs/qcom/x1e80100-microsoft-romulus13-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-microsoft-romulus13 {
+			description = "Microsoft Surface Laptop 7 (13.8 inch) (x1e80100-microsoft-romulus13)";
+			data = /incbin/("./dtbs/qcom/x1e80100-microsoft-romulus13.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-microsoft-romulus15-el2 {
+			description = "Microsoft Surface Laptop 7 (15 inch), Linux in EL2 (x1e80100-microsoft-romulus15-el2)";
+			data = /incbin/("./dtbs/qcom/x1e80100-microsoft-romulus15-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-microsoft-romulus15 {
+			description = "Microsoft Surface Laptop 7 (15 inch) (x1e80100-microsoft-romulus15)";
+			data = /incbin/("./dtbs/qcom/x1e80100-microsoft-romulus15.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-qcp-el2 {
+			description = "Qualcomm Technologies, Inc. X1E80100 QCP, Linux in EL2 (x1e80100-qcp-el2)";
+			data = /incbin/("./dtbs/qcom/x1e80100-qcp-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1e80100-qcp {
+			description = "Qualcomm Technologies, Inc. X1E80100 QCP (x1e80100-qcp)";
+			data = /incbin/("./dtbs/qcom/x1e80100-qcp.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p64100-microsoft-denali-el2 {
+			description = "Microsoft Surface Pro 11th Edition (LCD), Linux in EL2 (x1p64100-microsoft-denali-el2)";
+			data = /incbin/("./dtbs/qcom/x1p64100-microsoft-denali-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-x1p64100-microsoft-denali {
+			description = "Microsoft Surface Pro 11th Edition (LCD) (x1p64100-microsoft-denali)";
+			data = /incbin/("./dtbs/qcom/x1p64100-microsoft-denali.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+	};
+
+	configurations {
+		default = "hamoa-iot-evk-el2.dtb";
+
+		hamoa-advantech-som-db5830.dtb {
+			description = "Advantech SOM-6820 on SOM-DB5830 (hamoa-advantech-som-db5830)";
+			fdt = "fdt-hamoa-advantech-som-db5830";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		hamoa-camx-el2.dtb {
+			description = "Qualcomm Technologies, Inc. Hamoa IoT EVK, Linux in EL2 (hamoa-camx-el2)";
+			fdt = "fdt-hamoa-camx-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		hamoa-camx-el2.dtbo {
+			description = "hamoa-camx-el2 overlay";
+			fdt = "fdto-hamoa-camx-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		hamoa-evk-camx.dtb {
+			description = "Qualcomm Technologies, Inc. Hamoa IoT EVK (hamoa-evk-camx)";
+			fdt = "fdt-hamoa-evk-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		hamoa-evk-camx.dtbo {
+			description = "hamoa-evk-camx overlay";
+			fdt = "fdto-hamoa-evk-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		hamoa-iot-evk-camera-imx577.dtb {
+			description = "Qualcomm Technologies, Inc. Hamoa IoT EVK (hamoa-iot-evk-camera-imx577)";
+			fdt = "fdt-hamoa-iot-evk-camera-imx577";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		hamoa-iot-evk-camera-imx577.dtbo {
+			description = "hamoa-iot-evk-camera-imx577 overlay";
+			fdt = "fdto-hamoa-iot-evk-camera-imx577";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		hamoa-iot-evk-el2.dtb {
+			description = "Qualcomm Technologies, Inc. Hamoa IoT EVK, Linux in EL2 (hamoa-iot-evk-el2)";
+			fdt = "fdt-hamoa-iot-evk-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		hamoa-iot-evk.dtb {
+			description = "Qualcomm Technologies, Inc. Hamoa IoT EVK (hamoa-iot-evk)";
+			fdt = "fdt-hamoa-iot-evk";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		hamoa-staging.dtbo {
+			description = "hamoa-staging overlay";
+			fdt = "fdto-hamoa-staging";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1-el2.dtbo {
+			description = "x1-el2 overlay";
+			fdt = "fdto-x1-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e001de-devkit-el2.dtb {
+			description = "Qualcomm Technologies, Inc. X1E001DE Snapdragon Devkit for Windows, Linux in EL2 (x1e001de-devkit-el2)";
+			fdt = "fdt-x1e001de-devkit-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e001de-devkit.dtb {
+			description = "Qualcomm Technologies, Inc. X1E001DE Snapdragon Devkit for Windows (x1e001de-devkit)";
+			fdt = "fdt-x1e001de-devkit";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e78100-lenovo-thinkpad-t14s-el2.dtb {
+			description = "Lenovo ThinkPad T14s Gen 6 (LCD), Linux in EL2 (x1e78100-lenovo-thinkpad-t14s-el2)";
+			fdt = "fdt-x1e78100-lenovo-thinkpad-t14s-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e78100-lenovo-thinkpad-t14s-oled-el2.dtb {
+			description = "Lenovo ThinkPad T14s Gen 6 (OLED), Linux in EL2 (x1e78100-lenovo-thinkpad-t14s-oled-el2)";
+			fdt = "fdt-x1e78100-lenovo-thinkpad-t14s-oled-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e78100-lenovo-thinkpad-t14s-oled.dtb {
+			description = "Lenovo ThinkPad T14s Gen 6 (OLED) (x1e78100-lenovo-thinkpad-t14s-oled)";
+			fdt = "fdt-x1e78100-lenovo-thinkpad-t14s-oled";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e78100-lenovo-thinkpad-t14s.dtb {
+			description = "Lenovo ThinkPad T14s Gen 6 (LCD) (x1e78100-lenovo-thinkpad-t14s)";
+			fdt = "fdt-x1e78100-lenovo-thinkpad-t14s";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-asus-vivobook-s15-el2.dtb {
+			description = "ASUS Vivobook S 15, Linux in EL2 (x1e80100-asus-vivobook-s15-el2)";
+			fdt = "fdt-x1e80100-asus-vivobook-s15-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-asus-vivobook-s15.dtb {
+			description = "ASUS Vivobook S 15 (x1e80100-asus-vivobook-s15)";
+			fdt = "fdt-x1e80100-asus-vivobook-s15";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-asus-zenbook-a14-el2.dtb {
+			description = "ASUS Zenbook A14 (UX3407RA), Linux in EL2 (x1e80100-asus-zenbook-a14-el2)";
+			fdt = "fdt-x1e80100-asus-zenbook-a14-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-asus-zenbook-a14.dtb {
+			description = "ASUS Zenbook A14 (UX3407RA) (x1e80100-asus-zenbook-a14)";
+			fdt = "fdt-x1e80100-asus-zenbook-a14";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-crd-el2.dtb {
+			description = "Qualcomm Technologies, Inc. X1E80100 CRD, Linux in EL2 (x1e80100-crd-el2)";
+			fdt = "fdt-x1e80100-crd-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-crd.dtb {
+			description = "Qualcomm Technologies, Inc. X1E80100 CRD (x1e80100-crd)";
+			fdt = "fdt-x1e80100-crd";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-dell-inspiron-14-plus-7441-el2.dtb {
+			description = "Dell Inspiron 14 Plus 7441, Linux in EL2 (x1e80100-dell-inspiron-14-plus-7441-el2)";
+			fdt = "fdt-x1e80100-dell-inspiron-14-plus-7441-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-dell-inspiron-14-plus-7441.dtb {
+			description = "Dell Inspiron 14 Plus 7441 (x1e80100-dell-inspiron-14-plus-7441)";
+			fdt = "fdt-x1e80100-dell-inspiron-14-plus-7441";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-dell-latitude-7455-el2.dtb {
+			description = "Dell Latitude 7455, Linux in EL2 (x1e80100-dell-latitude-7455-el2)";
+			fdt = "fdt-x1e80100-dell-latitude-7455-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-dell-latitude-7455.dtb {
+			description = "Dell Latitude 7455 (x1e80100-dell-latitude-7455)";
+			fdt = "fdt-x1e80100-dell-latitude-7455";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-dell-xps13-9345-el2.dtb {
+			description = "Dell XPS 13 9345, Linux in EL2 (x1e80100-dell-xps13-9345-el2)";
+			fdt = "fdt-x1e80100-dell-xps13-9345-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-dell-xps13-9345.dtb {
+			description = "Dell XPS 13 9345 (x1e80100-dell-xps13-9345)";
+			fdt = "fdt-x1e80100-dell-xps13-9345";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-hp-elitebook-ultra-g1q-el2.dtb {
+			description = "HP EliteBook Ultra G1q, Linux in EL2 (x1e80100-hp-elitebook-ultra-g1q-el2)";
+			fdt = "fdt-x1e80100-hp-elitebook-ultra-g1q-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-hp-elitebook-ultra-g1q.dtb {
+			description = "HP EliteBook Ultra G1q (x1e80100-hp-elitebook-ultra-g1q)";
+			fdt = "fdt-x1e80100-hp-elitebook-ultra-g1q";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-hp-omnibook-x14-el2.dtb {
+			description = "HP Omnibook X 14-fe0, Linux in EL2 (x1e80100-hp-omnibook-x14-el2)";
+			fdt = "fdt-x1e80100-hp-omnibook-x14-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-hp-omnibook-x14.dtb {
+			description = "HP Omnibook X 14-fe0 (x1e80100-hp-omnibook-x14)";
+			fdt = "fdt-x1e80100-hp-omnibook-x14";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-lenovo-yoga-slim7x-el2.dtb {
+			description = "Lenovo Yoga Slim 7x, Linux in EL2 (x1e80100-lenovo-yoga-slim7x-el2)";
+			fdt = "fdt-x1e80100-lenovo-yoga-slim7x-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-lenovo-yoga-slim7x.dtb {
+			description = "Lenovo Yoga Slim 7x (x1e80100-lenovo-yoga-slim7x)";
+			fdt = "fdt-x1e80100-lenovo-yoga-slim7x";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-medion-sprchrgd-14-s1-el2.dtb {
+			description = "Medion SPRCHRGD 14 S1, Linux in EL2 (x1e80100-medion-sprchrgd-14-s1-el2)";
+			fdt = "fdt-x1e80100-medion-sprchrgd-14-s1-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-medion-sprchrgd-14-s1.dtb {
+			description = "Medion SPRCHRGD 14 S1 (x1e80100-medion-sprchrgd-14-s1)";
+			fdt = "fdt-x1e80100-medion-sprchrgd-14-s1";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-microsoft-denali-oled-el2.dtb {
+			description = "Microsoft Surface Pro 11th Edition (OLED), Linux in EL2 (x1e80100-microsoft-denali-oled-el2)";
+			fdt = "fdt-x1e80100-microsoft-denali-oled-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-microsoft-denali-oled.dtb {
+			description = "Microsoft Surface Pro 11th Edition (OLED) (x1e80100-microsoft-denali-oled)";
+			fdt = "fdt-x1e80100-microsoft-denali-oled";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-microsoft-romulus13-el2.dtb {
+			description = "Microsoft Surface Laptop 7 (13.8 inch), Linux in EL2 (x1e80100-microsoft-romulus13-el2)";
+			fdt = "fdt-x1e80100-microsoft-romulus13-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-microsoft-romulus13.dtb {
+			description = "Microsoft Surface Laptop 7 (13.8 inch) (x1e80100-microsoft-romulus13)";
+			fdt = "fdt-x1e80100-microsoft-romulus13";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-microsoft-romulus15-el2.dtb {
+			description = "Microsoft Surface Laptop 7 (15 inch), Linux in EL2 (x1e80100-microsoft-romulus15-el2)";
+			fdt = "fdt-x1e80100-microsoft-romulus15-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-microsoft-romulus15.dtb {
+			description = "Microsoft Surface Laptop 7 (15 inch) (x1e80100-microsoft-romulus15)";
+			fdt = "fdt-x1e80100-microsoft-romulus15";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-qcp-el2.dtb {
+			description = "Qualcomm Technologies, Inc. X1E80100 QCP, Linux in EL2 (x1e80100-qcp-el2)";
+			fdt = "fdt-x1e80100-qcp-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1e80100-qcp.dtb {
+			description = "Qualcomm Technologies, Inc. X1E80100 QCP (x1e80100-qcp)";
+			fdt = "fdt-x1e80100-qcp";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p64100-microsoft-denali-el2.dtb {
+			description = "Microsoft Surface Pro 11th Edition (LCD), Linux in EL2 (x1p64100-microsoft-denali-el2)";
+			fdt = "fdt-x1p64100-microsoft-denali-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		x1p64100-microsoft-denali.dtb {
+			description = "Microsoft Surface Pro 11th Edition (LCD) (x1p64100-microsoft-denali)";
+			fdt = "fdt-x1p64100-microsoft-denali";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+	};
+};

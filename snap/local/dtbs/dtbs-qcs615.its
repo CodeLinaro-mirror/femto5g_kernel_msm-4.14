@@ -1,0 +1,356 @@
+/*
+ * Ubuntu Core FIT image source file with the FDT blobs of the
+ * QCS615 (Talos) SoC, dtbs/dtbs-qcs615.img
+ * of the kernel snap. Supported boards: IQ-615 EVK.
+ *
+ * U-Boot of the gadget snaps loads it, verifies the signature of its board's
+ * configuration, and boots the slot's kernel.efi, the UKI of the kernel and
+ * the initrd, with bootefi and that device tree (ADR-0080 of core-base). UEFI
+ * Secure Boot verifies the UKI; this signature is what protects the device
+ * tree, which U-Boot fixes up on every boot and so is not measured.
+ *
+ * There is one FIT image per SoC, dtbs/dtbs-<soc>.img, built from
+ * snap/local/dtbs-<soc>.its, so a gadget loads only the device trees of its
+ * own SoC. Each carries every device tree the kernel builds for that SoC, not
+ * only those of the supported boards. The kernel snap's dtbs are pruned to
+ * the ones the dtbs-*.its name, see prune-kernel-dtbs.sh, and the firmware is
+ * trimmed to what they use.
+ *
+ * The configuration names are the file names of the blobs, and what U-Boot of
+ * the gadget snaps boots (fit_config in its board env). A board comes as it is
+ * and, where the kernel builds one, in EL2: with TF-A in place of the Qualcomm
+ * TrustZone there is no Gunyah, and Linux runs in EL2. An overlay is a
+ * configuration of its own, for U-Boot to apply on top of a board's,
+ * <board>.dtb#<overlay>.dtbo.
+ *
+ * The FDT blobs have no load address: U-Boot uses them where they are in the
+ * FIT image, instead of copying them to an address which may be reserved
+ * memory on this SoC.
+ */
+
+/dts-v1/;
+
+/ {
+	description = "Ubuntu Core FDT blobs for QCS615 (Talos)";
+	#address-cells = <1>;
+	images {
+		fdt-qcs615-ride-camx {
+			description = "Qualcomm Technologies, Inc. QCS615 Ride (IQ-615 Beta EVK) (qcs615-ride-camx)";
+			data = /incbin/("./dtbs/qcom/qcs615-ride-camx.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-qcs615-ride-camx {
+			description = "qcs615-ride-camx overlay";
+			data = /incbin/("./dtbs/qcom/qcs615-ride-camx.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs615-ride-el2 {
+			description = "Qualcomm Technologies, Inc. QCS615 Ride (IQ-615 Beta EVK), Linux in EL2 (qcs615-ride-el2)";
+			data = /incbin/("./dtbs/qcom/qcs615-ride-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs615-ride {
+			description = "Qualcomm Technologies, Inc. QCS615 Ride (IQ-615 Beta EVK) (qcs615-ride)";
+			data = /incbin/("./dtbs/qcom/qcs615-ride.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-talos-el2 {
+			description = "talos-el2 overlay";
+			data = /incbin/("./dtbs/qcom/talos-el2.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-talos-evk-camera-imx577 {
+			description = "Qualcomm QCS615 IQ 615 EVK (talos-evk-camera-imx577)";
+			data = /incbin/("./dtbs/qcom/talos-evk-camera-imx577.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-talos-evk-camera-imx577 {
+			description = "talos-evk-camera-imx577 overlay";
+			data = /incbin/("./dtbs/qcom/talos-evk-camera-imx577.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-talos-evk-camx {
+			description = "Qualcomm QCS615 IQ 615 EVK (talos-evk-camx)";
+			data = /incbin/("./dtbs/qcom/talos-evk-camx.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-talos-evk-camx {
+			description = "talos-evk-camx overlay";
+			data = /incbin/("./dtbs/qcom/talos-evk-camx.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-talos-evk-lvds-auo,g133han01 {
+			description = "Qualcomm QCS615 IQ 615 EVK (talos-evk-lvds-auo,g133han01)";
+			data = /incbin/("./dtbs/qcom/talos-evk-lvds-auo,g133han01.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-talos-evk-lvds-auo,g133han01 {
+			description = "talos-evk-lvds-auo,g133han01 overlay";
+			data = /incbin/("./dtbs/qcom/talos-evk-lvds-auo,g133han01.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-talos-evk-usb1-peripheral {
+			description = "Qualcomm QCS615 IQ 615 EVK (talos-evk-usb1-peripheral)";
+			data = /incbin/("./dtbs/qcom/talos-evk-usb1-peripheral.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-talos-evk-usb1-peripheral {
+			description = "talos-evk-usb1-peripheral overlay";
+			data = /incbin/("./dtbs/qcom/talos-evk-usb1-peripheral.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-talos-evk {
+			description = "Qualcomm QCS615 IQ 615 EVK (talos-evk)";
+			data = /incbin/("./dtbs/qcom/talos-evk.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-talos-staging {
+			description = "talos-staging overlay";
+			data = /incbin/("./dtbs/qcom/talos-staging.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+	};
+
+	configurations {
+		default = "talos-evk.dtb";
+
+		qcs615-ride-camx.dtb {
+			description = "Qualcomm Technologies, Inc. QCS615 Ride (IQ-615 Beta EVK) (qcs615-ride-camx)";
+			fdt = "fdt-qcs615-ride-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs615-ride-camx.dtbo {
+			description = "qcs615-ride-camx overlay";
+			fdt = "fdto-qcs615-ride-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs615-ride-el2.dtb {
+			description = "Qualcomm Technologies, Inc. QCS615 Ride (IQ-615 Beta EVK), Linux in EL2 (qcs615-ride-el2)";
+			fdt = "fdt-qcs615-ride-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs615-ride.dtb {
+			description = "Qualcomm Technologies, Inc. QCS615 Ride (IQ-615 Beta EVK) (qcs615-ride)";
+			fdt = "fdt-qcs615-ride";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		talos-el2.dtbo {
+			description = "talos-el2 overlay";
+			fdt = "fdto-talos-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		talos-evk-camera-imx577.dtb {
+			description = "Qualcomm QCS615 IQ 615 EVK (talos-evk-camera-imx577)";
+			fdt = "fdt-talos-evk-camera-imx577";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		talos-evk-camera-imx577.dtbo {
+			description = "talos-evk-camera-imx577 overlay";
+			fdt = "fdto-talos-evk-camera-imx577";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		talos-evk-camx.dtb {
+			description = "Qualcomm QCS615 IQ 615 EVK (talos-evk-camx)";
+			fdt = "fdt-talos-evk-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		talos-evk-camx.dtbo {
+			description = "talos-evk-camx overlay";
+			fdt = "fdto-talos-evk-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		talos-evk-lvds-auo,g133han01.dtb {
+			description = "Qualcomm QCS615 IQ 615 EVK (talos-evk-lvds-auo,g133han01)";
+			fdt = "fdt-talos-evk-lvds-auo,g133han01";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		talos-evk-lvds-auo,g133han01.dtbo {
+			description = "talos-evk-lvds-auo,g133han01 overlay";
+			fdt = "fdto-talos-evk-lvds-auo,g133han01";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		talos-evk-usb1-peripheral.dtb {
+			description = "Qualcomm QCS615 IQ 615 EVK (talos-evk-usb1-peripheral)";
+			fdt = "fdt-talos-evk-usb1-peripheral";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		talos-evk-usb1-peripheral.dtbo {
+			description = "talos-evk-usb1-peripheral overlay";
+			fdt = "fdto-talos-evk-usb1-peripheral";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		talos-evk.dtb {
+			description = "Qualcomm QCS615 IQ 615 EVK (talos-evk)";
+			fdt = "fdt-talos-evk";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		talos-staging.dtbo {
+			description = "talos-staging overlay";
+			fdt = "fdto-talos-staging";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+	};
+};

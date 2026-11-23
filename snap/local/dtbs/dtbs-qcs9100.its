@@ -1,0 +1,650 @@
+/*
+ * Ubuntu Core FIT image source file with the FDT blobs of the
+ * QCS9075 / QCS9100 / SA8775P (Lemans) SoC, dtbs/dtbs-qcs9100.img
+ * of the kernel snap. Supported boards: IQ-9075 EVK.
+ *
+ * U-Boot of the gadget snaps loads it, verifies the signature of its board's
+ * configuration, and boots the slot's kernel.efi, the UKI of the kernel and
+ * the initrd, with bootefi and that device tree (ADR-0080 of core-base). UEFI
+ * Secure Boot verifies the UKI; this signature is what protects the device
+ * tree, which U-Boot fixes up on every boot and so is not measured.
+ *
+ * There is one FIT image per SoC, dtbs/dtbs-<soc>.img, built from
+ * snap/local/dtbs-<soc>.its, so a gadget loads only the device trees of its
+ * own SoC. Each carries every device tree the kernel builds for that SoC, not
+ * only those of the supported boards. The kernel snap's dtbs are pruned to
+ * the ones the dtbs-*.its name, see prune-kernel-dtbs.sh, and the firmware is
+ * trimmed to what they use.
+ *
+ * The configuration names are the file names of the blobs, and what U-Boot of
+ * the gadget snaps boots (fit_config in its board env). A board comes as it is
+ * and, where the kernel builds one, in EL2: with TF-A in place of the Qualcomm
+ * TrustZone there is no Gunyah, and Linux runs in EL2. An overlay is a
+ * configuration of its own, for U-Boot to apply on top of a board's,
+ * <board>.dtb#<overlay>.dtbo.
+ *
+ * The FDT blobs have no load address: U-Boot uses them where they are in the
+ * FIT image, instead of copying them to an address which may be reserved
+ * memory on this SoC.
+ */
+
+/dts-v1/;
+
+/ {
+	description = "Ubuntu Core FDT blobs for QCS9075 / QCS9100 / SA8775P (Lemans)";
+	#address-cells = <1>;
+	images {
+		fdt-lemans-camx-el2 {
+			description = "Qualcomm Technologies, Inc. Lemans EVK, Linux in EL2 (lemans-camx-el2)";
+			data = /incbin/("./dtbs/qcom/lemans-camx-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-lemans-camx-el2 {
+			description = "lemans-camx-el2 overlay";
+			data = /incbin/("./dtbs/qcom/lemans-camx-el2.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-lemans-el2 {
+			description = "lemans-el2 overlay";
+			data = /incbin/("./dtbs/qcom/lemans-el2.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-lemans-evk-camera-csi1-imx577 {
+			description = "Qualcomm Technologies, Inc. Lemans EVK (lemans-evk-camera-csi1-imx577)";
+			data = /incbin/("./dtbs/qcom/lemans-evk-camera-csi1-imx577.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-lemans-evk-camera-csi1-imx577 {
+			description = "lemans-evk-camera-csi1-imx577 overlay";
+			data = /incbin/("./dtbs/qcom/lemans-evk-camera-csi1-imx577.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-lemans-evk-camera {
+			description = "Qualcomm Technologies, Inc. Lemans EVK (lemans-evk-camera)";
+			data = /incbin/("./dtbs/qcom/lemans-evk-camera.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-lemans-evk-camera {
+			description = "lemans-evk-camera overlay";
+			data = /incbin/("./dtbs/qcom/lemans-evk-camera.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-lemans-evk-camx {
+			description = "Qualcomm Technologies, Inc. Lemans EVK (lemans-evk-camx)";
+			data = /incbin/("./dtbs/qcom/lemans-evk-camx.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-lemans-evk-camx {
+			description = "lemans-evk-camx overlay";
+			data = /incbin/("./dtbs/qcom/lemans-evk-camx.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-lemans-evk-el2 {
+			description = "Qualcomm Technologies, Inc. Lemans EVK, Linux in EL2 (lemans-evk-el2)";
+			data = /incbin/("./dtbs/qcom/lemans-evk-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-lemans-evk-emmc {
+			description = "Qualcomm Technologies, Inc. Lemans EVK (lemans-evk-emmc)";
+			data = /incbin/("./dtbs/qcom/lemans-evk-emmc.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-lemans-evk-ifp-mezzanine {
+			description = "Qualcomm Technologies, Inc. Lemans-evk IFP Mezzanine (lemans-evk-ifp-mezzanine)";
+			data = /incbin/("./dtbs/qcom/lemans-evk-ifp-mezzanine.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-lemans-evk-ifp-mezzanine {
+			description = "lemans-evk-ifp-mezzanine overlay";
+			data = /incbin/("./dtbs/qcom/lemans-evk-ifp-mezzanine.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-lemans-evk-sd-card {
+			description = "Qualcomm Technologies, Inc. Lemans EVK (lemans-evk-sd-card)";
+			data = /incbin/("./dtbs/qcom/lemans-evk-sd-card.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-lemans-evk-staging {
+			description = "lemans-evk-staging overlay";
+			data = /incbin/("./dtbs/qcom/lemans-evk-staging.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-lemans-evk {
+			description = "Qualcomm Technologies, Inc. Lemans EVK (lemans-evk)";
+			data = /incbin/("./dtbs/qcom/lemans-evk.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-lemans-sail-mb {
+			description = "lemans-sail-mb overlay";
+			data = /incbin/("./dtbs/qcom/lemans-sail-mb.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-lemans-staging {
+			description = "lemans-staging overlay";
+			data = /incbin/("./dtbs/qcom/lemans-staging.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs9100-ride-camx {
+			description = "Qualcomm Technologies, Inc. Lemans Ride (qcs9100-ride-camx)";
+			data = /incbin/("./dtbs/qcom/qcs9100-ride-camx.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs9100-ride-el2 {
+			description = "Qualcomm Technologies, Inc. Lemans Ride, Linux in EL2 (qcs9100-ride-el2)";
+			data = /incbin/("./dtbs/qcom/qcs9100-ride-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs9100-ride-r3-camx {
+			description = "Qualcomm Technologies, Inc. Lemans Ride Rev3 (qcs9100-ride-r3-camx)";
+			data = /incbin/("./dtbs/qcom/qcs9100-ride-r3-camx.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs9100-ride-r3-el2 {
+			description = "Qualcomm Technologies, Inc. Lemans Ride Rev3, Linux in EL2 (qcs9100-ride-r3-el2)";
+			data = /incbin/("./dtbs/qcom/qcs9100-ride-r3-el2.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs9100-ride-r3 {
+			description = "Qualcomm Technologies, Inc. Lemans Ride Rev3 (qcs9100-ride-r3)";
+			data = /incbin/("./dtbs/qcom/qcs9100-ride-r3.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-qcs9100-ride {
+			description = "Qualcomm Technologies, Inc. Lemans Ride (qcs9100-ride)";
+			data = /incbin/("./dtbs/qcom/qcs9100-ride.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-sa8775p-ride-camx {
+			description = "Qualcomm SA8775P Ride (sa8775p-ride-camx)";
+			data = /incbin/("./dtbs/qcom/sa8775p-ride-camx.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdto-sa8775p-ride-camx {
+			description = "sa8775p-ride-camx overlay";
+			data = /incbin/("./dtbs/qcom/sa8775p-ride-camx.dtbo");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-sa8775p-ride-r3-camx {
+			description = "Qualcomm SA8775P Ride Rev3 (sa8775p-ride-r3-camx)";
+			data = /incbin/("./dtbs/qcom/sa8775p-ride-r3-camx.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-sa8775p-ride-r3 {
+			description = "Qualcomm SA8775P Ride Rev3 (sa8775p-ride-r3)";
+			data = /incbin/("./dtbs/qcom/sa8775p-ride-r3.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+
+		fdt-sa8775p-ride {
+			description = "Qualcomm SA8775P Ride (sa8775p-ride)";
+			data = /incbin/("./dtbs/qcom/sa8775p-ride.dtb");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+	};
+
+	configurations {
+		default = "lemans-evk-el2.dtb";
+
+		lemans-camx-el2.dtb {
+			description = "Qualcomm Technologies, Inc. Lemans EVK, Linux in EL2 (lemans-camx-el2)";
+			fdt = "fdt-lemans-camx-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-camx-el2.dtbo {
+			description = "lemans-camx-el2 overlay";
+			fdt = "fdto-lemans-camx-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-el2.dtbo {
+			description = "lemans-el2 overlay";
+			fdt = "fdto-lemans-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-evk-camera-csi1-imx577.dtb {
+			description = "Qualcomm Technologies, Inc. Lemans EVK (lemans-evk-camera-csi1-imx577)";
+			fdt = "fdt-lemans-evk-camera-csi1-imx577";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-evk-camera-csi1-imx577.dtbo {
+			description = "lemans-evk-camera-csi1-imx577 overlay";
+			fdt = "fdto-lemans-evk-camera-csi1-imx577";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-evk-camera.dtb {
+			description = "Qualcomm Technologies, Inc. Lemans EVK (lemans-evk-camera)";
+			fdt = "fdt-lemans-evk-camera";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-evk-camera.dtbo {
+			description = "lemans-evk-camera overlay";
+			fdt = "fdto-lemans-evk-camera";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-evk-camx.dtb {
+			description = "Qualcomm Technologies, Inc. Lemans EVK (lemans-evk-camx)";
+			fdt = "fdt-lemans-evk-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-evk-camx.dtbo {
+			description = "lemans-evk-camx overlay";
+			fdt = "fdto-lemans-evk-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-evk-el2.dtb {
+			description = "Qualcomm Technologies, Inc. Lemans EVK, Linux in EL2 (lemans-evk-el2)";
+			fdt = "fdt-lemans-evk-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-evk-emmc.dtb {
+			description = "Qualcomm Technologies, Inc. Lemans EVK (lemans-evk-emmc)";
+			fdt = "fdt-lemans-evk-emmc";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-evk-ifp-mezzanine.dtb {
+			description = "Qualcomm Technologies, Inc. Lemans-evk IFP Mezzanine (lemans-evk-ifp-mezzanine)";
+			fdt = "fdt-lemans-evk-ifp-mezzanine";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-evk-ifp-mezzanine.dtbo {
+			description = "lemans-evk-ifp-mezzanine overlay";
+			fdt = "fdto-lemans-evk-ifp-mezzanine";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-evk-sd-card.dtb {
+			description = "Qualcomm Technologies, Inc. Lemans EVK (lemans-evk-sd-card)";
+			fdt = "fdt-lemans-evk-sd-card";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-evk-staging.dtbo {
+			description = "lemans-evk-staging overlay";
+			fdt = "fdto-lemans-evk-staging";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-evk.dtb {
+			description = "Qualcomm Technologies, Inc. Lemans EVK (lemans-evk)";
+			fdt = "fdt-lemans-evk";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-sail-mb.dtbo {
+			description = "lemans-sail-mb overlay";
+			fdt = "fdto-lemans-sail-mb";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		lemans-staging.dtbo {
+			description = "lemans-staging overlay";
+			fdt = "fdto-lemans-staging";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs9100-ride-camx.dtb {
+			description = "Qualcomm Technologies, Inc. Lemans Ride (qcs9100-ride-camx)";
+			fdt = "fdt-qcs9100-ride-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs9100-ride-el2.dtb {
+			description = "Qualcomm Technologies, Inc. Lemans Ride, Linux in EL2 (qcs9100-ride-el2)";
+			fdt = "fdt-qcs9100-ride-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs9100-ride-r3-camx.dtb {
+			description = "Qualcomm Technologies, Inc. Lemans Ride Rev3 (qcs9100-ride-r3-camx)";
+			fdt = "fdt-qcs9100-ride-r3-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs9100-ride-r3-el2.dtb {
+			description = "Qualcomm Technologies, Inc. Lemans Ride Rev3, Linux in EL2 (qcs9100-ride-r3-el2)";
+			fdt = "fdt-qcs9100-ride-r3-el2";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs9100-ride-r3.dtb {
+			description = "Qualcomm Technologies, Inc. Lemans Ride Rev3 (qcs9100-ride-r3)";
+			fdt = "fdt-qcs9100-ride-r3";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		qcs9100-ride.dtb {
+			description = "Qualcomm Technologies, Inc. Lemans Ride (qcs9100-ride)";
+			fdt = "fdt-qcs9100-ride";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		sa8775p-ride-camx.dtb {
+			description = "Qualcomm SA8775P Ride (sa8775p-ride-camx)";
+			fdt = "fdt-sa8775p-ride-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		sa8775p-ride-camx.dtbo {
+			description = "sa8775p-ride-camx overlay";
+			fdt = "fdto-sa8775p-ride-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		sa8775p-ride-r3-camx.dtb {
+			description = "Qualcomm SA8775P Ride Rev3 (sa8775p-ride-r3-camx)";
+			fdt = "fdt-sa8775p-ride-r3-camx";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		sa8775p-ride-r3.dtb {
+			description = "Qualcomm SA8775P Ride Rev3 (sa8775p-ride-r3)";
+			fdt = "fdt-sa8775p-ride-r3";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+
+		sa8775p-ride.dtb {
+			description = "Qualcomm SA8775P Ride (sa8775p-ride)";
+			fdt = "fdt-sa8775p-ride";
+			signature-1 {
+				algo = "sha256,rsa2048";
+				key-name-hint = "dev-fit-key";
+				sign-images = "fdt";
+			};
+		};
+	};
+};
