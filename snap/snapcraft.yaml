@@ -3,6 +3,7 @@
 name: dragonwing-kernel
 type: kernel
 build-base: core26
+adopt-info: kernel
 summary: The Qualcomm Dragonwing family Linux kernel
 description: |
   This snap provides the kernel, modules, firmware, and initrd required to
@@ -38,6 +39,22 @@ platforms:
   arm64:
     build-on: [amd64, arm64]
     build-for: arm64
+
+parts:
+  # Provide the kernel, its modules and the device trees, which go into
+  # kernel.efi and dtbs/dtbs-<soc>.img.
+  kernel:
+    plugin: kernel
+    kernel-ubuntu-kconfigflavour: qcom
+    build-environment:
+      - KERNEL_IMAGE: Image
+      - PATH: "/usr/lib/ccache:${PATH}"
+    override-build: |
+      craftctl default
+      craftctl set version=$(git --git-dir=${CRAFT_PROJECT_DIR}/.git describe --tags | sed -e 's/^Ubuntu-qcom-//' -e 's/-snap$//' | cut -c 1-32)
+    prime:
+      - -vmlinuz*
+      - -dtbs
 
 build-packages:
   - bison
