@@ -733,3 +733,7 @@ __traceiter_android_vh_is_exec_file_folio
 __tracepoint_android_vh_sort_folio_protect
 __traceiter_android_vh_sort_folio_protect
 
+# swap writepage bypass for zram
+__tracepoint_android_rvh_swap_writepage_bdev_sync
+__traceiter_android_rvh_swap_writepage_bdev_sync
+
