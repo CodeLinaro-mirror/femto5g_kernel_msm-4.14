@@ -76,6 +76,7 @@ parts:
   # the kernel, so the initrd needs no modules nor firmware to reach the root.
   initrd:
     after:
+      - firmware
       - kernel
       - test-signing-keys
     plugin: initrd
@@ -91,6 +92,88 @@ parts:
       - qcom/sa8775p/qupv3fw.elf.zst
     prime:
       - -kernel.efi-*
+
+  # Firmware of the supported boards: remoteprocs (adsp, cdsp, wpss, gpdsp),
+  # GPU, video, QUP serial engines, Wi-Fi and Bluetooth. The trim-firmware tool
+  # of the i.MX kernel snap cannot be used: it does not see the firmware the
+  # device tree names (firmware-name of the remoteprocs, GPU zap shader, QUP),
+  # so firmware of SoCs this snap does not support is removed by name instead.
+  firmware:
+    plugin: nil
+    stage-packages:
+      - linux-firmware-broadcom-wireless
+      - linux-firmware-qualcomm-graphics
+      - linux-firmware-qualcomm-misc
+      - linux-firmware-qualcomm-wireless
+      - wireless-regdb
+    build-packages:
+      - parallel
+      - rsync
+      - zstd
+    override-build: |
+      craftctl default
+      fw="${CRAFT_PART_INSTALL}/usr/lib/firmware"
+
+      # Decompress the firmware, squashfs compresses the snap with xz, which
+      # makes it smaller than zstd files in it would
+      find "${fw}" -type f -name \*.zst -print0 \
+        | parallel -0 -X -j "$(nproc)" zstd -q --rm -d -f
+      # links to the old *.zst names, find -type f above skips them
+      find "${fw}" -type l -name \*.zst -print0 \
+        | while IFS= read -r -d '' link; do
+            target="$(readlink "${link}")"
+            ln -sf "${target%.zst}" "${link%.zst}"
+            rm -f "${link}"
+          done
+
+      # Ubuntu Core has no firmware updates directory
+      if [ -d "${fw}/updates" ]; then
+        rsync -rspa --remove-source-files "${fw}/updates/." "${fw}/"
+        rm -rf "${fw}/updates"
+      fi
+
+      # Qualcomm SoC firmware of the supported SoCs only: QCS6490 (named
+      # qcs6490 and qcm6490 by the boards' device trees) and QCS9100
+      # (sa8775p), and the video firmware they share. Firmware outside the
+      # SoC directories (GPU microcode, Wi-Fi, Bluetooth) stays.
+      # linux-firmware links identical blobs across SoC directories, e.g.
+      # sa8775p/adsp.mbn to qcs8300/adsp.mbn: links out of a kept directory get
+      # a copy of their target first.
+      keep="qcs6490 qcm6490 sa8775p vpu vpu-2.0"
+      for name in ${keep}; do
+        [ -d "${fw}/qcom/${name}" ] || continue
+        find "${fw}/qcom/${name}" -type l -print0 \
+          | while IFS= read -r -d '' link; do
+              target="$(readlink -f "${link}")"
+              inside=false
+              for k in ${keep}; do
+                case "${target}" in "${fw}/qcom/${k}/"*) inside=true ;; esac
+              done
+              ${inside} || cp --remove-destination "${target}" "${link}"
+            done
+      done
+      for dir in "${fw}"/qcom/*/; do
+        name="$(basename "${dir}")"
+        case " ${keep} " in
+          *" ${name} "*) ;;
+          *) rm -rf "${dir}" ;;
+        esac
+      done
+      # links of other SoCs' files at the top of qcom/, e.g. a530_zap.mdt
+      find "${fw}/qcom" -maxdepth 1 -xtype l -delete
+
+      broken="$(find "${fw}" -xtype l)"
+      if [ -n "${broken}" ]; then
+        echo "error: broken firmware symlinks found:" >&2
+        echo "${broken}" >&2
+        exit 1
+      fi
+    organize:
+      usr/lib/firmware: firmware
+      lib/firmware/regulatory.db: firmware/
+      lib/firmware/regulatory.db.p7s: firmware/
+    stage:
+      - firmware
 
 build-packages:
   - bison
