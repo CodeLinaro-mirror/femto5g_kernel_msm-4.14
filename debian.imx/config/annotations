@@ -122,6 +122,15 @@ CONFIG_NUMA_EMU                                 note<'LP: #1864198'>
 CONFIG_PCIE_EDR                                 policy<{'arm64': '-'}>
 CONFIG_PCIE_EDR                                 note<'LP: #1965241'>
 
+CONFIG_PCI_IMX6                                 policy<{'arm64': 'm'}>
+CONFIG_PCI_IMX6                                 note<'a module: probed after /init, so its link training is off the boot path'>
+
+CONFIG_PCI_IMX6_EP                              policy<{'arm64': 'm'}>
+CONFIG_PCI_IMX6_EP                              note<'a module: probed after /init, so its link training is off the boot path'>
+
+CONFIG_PCI_IMX6_HOST                            policy<{'arm64': 'm'}>
+CONFIG_PCI_IMX6_HOST                            note<'a module: probed after /init, so its link training is off the boot path'>
+
 CONFIG_PCI_MESON                                policy<{'arm64': 'n'}>
 CONFIG_PCI_MESON                                note<'LP: #2007745'>
 
