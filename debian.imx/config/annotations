@@ -11,11 +11,23 @@ CONFIG_ACPI_CUSTOM_METHOD                       note<'SECURITY: allows arbitrary
 CONFIG_ARCH_ROCKCHIP                            policy<{'arm64': 'n'}>
 CONFIG_ARCH_ROCKCHIP                            note<'LP:1566283 / LP:1825222'>
 
+CONFIG_ARM_SCMI_NEED_DEBUGFS                    policy<{'arm64': '-'}>
+CONFIG_ARM_SCMI_NEED_DEBUGFS                    note<'selected by ARM_SCMI_RAW_MODE_SUPPORT'>
+
+CONFIG_ARM_SCMI_RAW_MODE_SUPPORT                policy<{'arm64': 'n'}>
+CONFIG_ARM_SCMI_RAW_MODE_SUPPORT                note<'debug only: raw SCMI to the system manager over debugfs, and time at boot'>
+
+CONFIG_ARM_SCMI_RAW_MODE_SUPPORT_COEX           policy<{'arm64': '-'}>
+CONFIG_ARM_SCMI_RAW_MODE_SUPPORT_COEX           note<'depends on ARM_SCMI_RAW_MODE_SUPPORT'>
+
 CONFIG_CRYPTO_DEV_HISI_ZIP                      policy<{'arm64': '-'}>
 CONFIG_CRYPTO_DEV_HISI_ZIP                      note<'override master annotations'>
 
 CONFIG_DEBUG_INFO_BTF                           policy<{'arm64': '-'}>
 CONFIG_DEBUG_INFO_BTF                           note<'Needs newer pahole for armhf'>
+
+CONFIG_DEFERRED_STRUCT_PAGE_INIT                policy<{'arm64': 'y'}>
+CONFIG_DEFERRED_STRUCT_PAGE_INIT                note<'initialize the struct pages of large memory, i.MX95 8GB, in parallel after boot'>
 
 CONFIG_DRM_AMDGPU_CIK                           policy<{'arm64': '-'}>
 CONFIG_DRM_AMDGPU_CIK                           note<'LP:1661887 for zesty'>
@@ -32,6 +44,9 @@ CONFIG_DVB_DUMMY_FE                             note<'expert use only'>
 CONFIG_EFIVAR_FS                                policy<{'arm64': 'm'}>
 CONFIG_EFIVAR_FS                                note<'needed for variable EFI update'>
 
+CONFIG_FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER    policy<{'arm64': 'y'}>
+CONFIG_FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER    note<'keep the boot screen, fbcon takes over only when text is written to a VT'>
+
 CONFIG_FW_LOADER_USER_HELPER_FALLBACK           policy<{'arm64': 'y'}>
 CONFIG_FW_LOADER_USER_HELPER_FALLBACK           note<'LP#1398458'>
 
@@ -41,8 +56,32 @@ CONFIG_HSA_AMD_P2P                              note<'TODO: update note'>
 CONFIG_IPMMU_VMSA                               policy<{'arm64': '-'}>
 CONFIG_IPMMU_VMSA                               note<'LP:1718734'>
 
+CONFIG_KEXEC_HANDOVER                           policy<{'arm64': '-'}>
+CONFIG_KEXEC_HANDOVER                           note<'disabled by DEFERRED_STRUCT_PAGE_INIT, and unusable on these boards: KHO cannot reserve its scratch area'>
+
+CONFIG_KEXEC_HANDOVER_DEBUG                     policy<{'arm64': '-'}>
+CONFIG_KEXEC_HANDOVER_DEBUG                     note<'disabled by DEFERRED_STRUCT_PAGE_INIT, and unusable on these boards: KHO cannot reserve its scratch area'>
+
+CONFIG_KEXEC_HANDOVER_DEBUGFS                   policy<{'arm64': '-'}>
+CONFIG_KEXEC_HANDOVER_DEBUGFS                   note<'disabled by DEFERRED_STRUCT_PAGE_INIT, and unusable on these boards: KHO cannot reserve its scratch area'>
+
+CONFIG_KEXEC_HANDOVER_ENABLE_DEFAULT            policy<{'arm64': '-'}>
+CONFIG_KEXEC_HANDOVER_ENABLE_DEFAULT            note<'disabled by DEFERRED_STRUCT_PAGE_INIT, and unusable on these boards: KHO cannot reserve its scratch area'>
+
+CONFIG_LIVEUPDATE                               policy<{'arm64': '-'}>
+CONFIG_LIVEUPDATE                               note<'disabled by DEFERRED_STRUCT_PAGE_INIT, and unusable on these boards: KHO cannot reserve its scratch area'>
+
+CONFIG_LIVEUPDATE_MEMFD                         policy<{'arm64': '-'}>
+CONFIG_LIVEUPDATE_MEMFD                         note<'disabled by DEFERRED_STRUCT_PAGE_INIT, and unusable on these boards: KHO cannot reserve its scratch area'>
+
+CONFIG_LIVEUPDATE_TEST                          policy<{'arm64': '-'}>
+CONFIG_LIVEUPDATE_TEST                          note<'disabled by DEFERRED_STRUCT_PAGE_INIT, and unusable on these boards: KHO cannot reserve its scratch area'>
+
 CONFIG_LSM                                      policy<{'arm64': '"yama,integrity,apparmor"'}>
 CONFIG_LSM                                      note<'override master annotations'>
+
+CONFIG_MEMBLOCK_KHO_SCRATCH                     policy<{'arm64': '-'}>
+CONFIG_MEMBLOCK_KHO_SCRATCH                     note<'disabled by DEFERRED_STRUCT_PAGE_INIT, and unusable on these boards: KHO cannot reserve its scratch area'>
 
 CONFIG_MEMORY_HOTPLUG_DEFAULT_ONLINE            policy<{'arm64': '-'}>
 CONFIG_MEMORY_HOTPLUG_DEFAULT_ONLINE            note<'override master annotations'>
@@ -127,6 +166,9 @@ CONFIG_SOUND                                    note<'not autoloadable on omap'>
 
 CONFIG_SUN6I_RTC_CCU                            policy<{'arm64': '-'}>
 CONFIG_SUN6I_RTC_CCU                            note<'TODO: update note'>
+
+CONFIG_TEST_KEXEC_HANDOVER                      policy<{'arm64': '-'}>
+CONFIG_TEST_KEXEC_HANDOVER                      note<'disabled by DEFERRED_STRUCT_PAGE_INIT, and unusable on these boards: KHO cannot reserve its scratch area'>
 
 CONFIG_TOUCHSCREEN_APPLE_Z2                     policy<{'arm64': '-'}>
 CONFIG_TOUCHSCREEN_APPLE_Z2                     note<'LP: #2115758'>
@@ -1553,7 +1595,6 @@ CONFIG_FPGA_MGR_XILINX_SELECTMAP                policy<{'arm64': '-'}>
 CONFIG_FPGA_MGR_XILINX_SPI                      policy<{'arm64': '-'}>
 CONFIG_FPGA_MGR_ZYNQMP_FPGA                     policy<{'arm64': '-'}>
 CONFIG_FPGA_REGION                              policy<{'arm64': '-'}>
-CONFIG_FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER    policy<{'arm64': 'n'}>
 CONFIG_FSI                                      policy<{'arm64': 'n'}>
 CONFIG_FSI_MASTER_ASPEED                        policy<{'arm64': '-'}>
 CONFIG_FSI_MASTER_GPIO                          policy<{'arm64': '-'}>
