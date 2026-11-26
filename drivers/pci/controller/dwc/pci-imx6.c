@@ -37,6 +37,14 @@
 #include "../pci-host-common.h"
 #include "pcie-designware.h"
 
+/*
+ * hook_fault_code() is __init and not exported on 32-bit ARM, where the
+ * i.MX6Q abort handler is installed: the driver is built in there.
+ */
+#if defined(CONFIG_ARM) && IS_MODULE(CONFIG_PCI_IMX6)
+#error "the i.MX PCIe driver cannot be a module on 32-bit ARM"
+#endif
+
 #define IMX8MQ_GPR_PCIE_REF_USE_PAD		BIT(9)
 #define IMX8MQ_GPR_PCIE_CLK_REQ_OVERRIDE_EN	BIT(10)
 #define IMX8MQ_GPR_PCIE_CLK_REQ_OVERRIDE	BIT(11)
@@ -2206,6 +2214,7 @@ static const struct of_device_id imx_pcie_of_match[] = {
 	{ .compatible = "fsl,imx95-pcie-ep", .data = &drvdata[IMX95_EP], },
 	{},
 };
+MODULE_DEVICE_TABLE(of, imx_pcie_of_match);
 
 static struct platform_driver imx_pcie_driver = {
 	.driver = {
@@ -2273,4 +2282,11 @@ static int __init imx_pcie_init(void)
 
 	return platform_driver_register(&imx_pcie_driver);
 }
-device_initcall(imx_pcie_init);
+/*
+ * No module_exit: the driver has no remove and suppresses its bind
+ * attributes, so once loaded it stays.
+ */
+module_init(imx_pcie_init);
+
+MODULE_DESCRIPTION("Freescale i.MX6/7/8/9 PCIe controller driver");
+MODULE_LICENSE("GPL");
