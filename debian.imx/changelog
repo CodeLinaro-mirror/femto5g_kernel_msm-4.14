@@ -1,3 +1,14 @@
+linux-imx (7.0.0-2046.46) resolute; urgency=medium
+
+  [ Ubuntu: 7.0.0-46.46 ]
+
+  * resolute/linux: 7.0.0-46.46 -proposed tracker (LP: #2175901)
+  * CVE-2026-99312
+    - KVM: x86: Unconditionally reset MMU context when emulating INIT
+    - KVM: SVM: Triple fault L1 on unintercepted EFER.SVME clear by L2
+
+ -- Ondrej Kubik <ondrej.kubik@canonical.com>  Sat, 28 Nov 2026 17:49:39 +0000
+
 linux-imx (7.0.0-2045.45) resolute; urgency=medium
 
   [ Ubuntu: 7.0.0-45.45 ]
