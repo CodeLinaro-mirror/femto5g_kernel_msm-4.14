@@ -828,9 +828,16 @@ static int qcom_ice_probe(struct platform_device *pdev)
 		return PTR_ERR(engine);
 	}
 
-	/* qcom_ice_create() may return NULL if scm calls are not available */
-	if (!engine)
+	/*
+	 * qcom_ice_create() may return NULL if scm calls are not available.
+	 * Store -EOPNOTSUPP for the consumers: without an entry
+	 * of_qcom_ice_get() takes the engine for one which has not probed yet
+	 * and defers its consumer forever, which on UFS is the boot storage.
+	 */
+	if (!engine) {
+		xa_store(&ice_handles, phandle, ERR_PTR(-EOPNOTSUPP), GFP_KERNEL);
 		return -EOPNOTSUPP;
+	}
 
 	err = devm_pm_opp_set_clkname(&pdev->dev, "core");
 	if (err && err != -ENOENT) {
