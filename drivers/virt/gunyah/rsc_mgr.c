@@ -423,6 +423,8 @@ again:
 	return gunyah_error_remap(gunyah_error);
 }
 
+static void gunyah_rm_set_vcpu_capid(struct gunyah_rm *rm, u64 capid);
+
 static int gunyah_rm_send_request(struct gunyah_rm *rm, u32 message_id,
 				  const void *req_buf, size_t req_buf_size,
 				  struct gunyah_rm_message *message)
@@ -436,6 +438,7 @@ static int gunyah_rm_send_request(struct gunyah_rm *rm, u32 message_id,
 	u32 cont_fragments = 0;
 	size_t payload_size;
 	bool push;
+	enum gunyah_error gh_err;
 	int ret;
 
 	if (req_buf_size >
@@ -471,6 +474,30 @@ static int gunyah_rm_send_request(struct gunyah_rm *rm, u32 message_id,
 					  push);
 		if (ret)
 			break;
+
+		/* Call to yield should be made immediately after last message is sent */
+		if (push) {
+			u64 capid = READ_ONCE(rm->vcpu_capid);
+
+			if (capid != GUNYAH_CAPID_INVAL) {
+				gh_err = gunyah_hypercall_vcpu_yield(capid);
+				if (gh_err != GUNYAH_ERROR_OK) {
+					switch (gh_err) {
+					case GUNYAH_ERROR_UNIMPLEMENTED:
+					case GUNYAH_ERROR_CSPACE_CAP_NULL:
+					case GUNYAH_ERROR_CSPACE_CAP_REVOKED:
+					case GUNYAH_ERROR_CSPACE_WRONG_OBJ_TYPE:
+					case GUNYAH_ERROR_CSPACE_INSUF_RIGHTS:
+					case GUNYAH_ERROR_ARG_INVAL:
+						pr_warn_once("vcpu_yield unsupported or capid invalid (%d), disabling\n", gh_err);
+						gunyah_rm_set_vcpu_capid(rm, GUNYAH_CAPID_INVAL);
+						break;
+					default:
+						break;
+					}
+				}
+			}
+		}
 
 		hdr_template.type =
 			FIELD_PREP(RM_RPC_TYPE_MASK, RM_RPC_TYPE_CONTINUATION) |
@@ -579,6 +606,11 @@ out:
 	return ret;
 }
 EXPORT_SYMBOL_GPL(gunyah_rm_call);
+
+static void gunyah_rm_set_vcpu_capid(struct gunyah_rm *rm, u64 capid)
+{
+	WRITE_ONCE(rm->vcpu_capid, capid);
+}
 
 int gunyah_rm_notifier_register(struct gunyah_rm *rm, struct notifier_block *nb)
 {
@@ -808,6 +840,8 @@ static int gunyah_rm_hibernation_restore(struct notifier_block *nb,
 					 unsigned long action, void *data)
 {
 	struct gunyah_rm *rm;
+	struct gunyah_rm_hyp_resources *res = NULL;
+	u32 i, hyp_res_entries;
 	int ret;
 
 	rm = container_of(nb, struct gunyah_rm, pm_nb);
@@ -820,6 +854,7 @@ static int gunyah_rm_hibernation_restore(struct notifier_block *nb,
 		free_irq(rm->rx_ghrsc.irq, rm);
 		irq_dispose_mapping(rm->rx_ghrsc.irq);
 		gunyah_unmap_addrspace_info_area();
+		gunyah_rm_set_vcpu_capid(rm, GUNYAH_CAPID_INVAL);
 		break;
 	case PM_POST_HIBERNATION:
 		/* Fetch the latest RM info from addrspace info area */
@@ -851,6 +886,19 @@ static int gunyah_rm_hibernation_restore(struct notifier_block *nb,
 			free_irq(rm->tx_ghrsc.irq, rm);
 			goto err;
 		}
+
+		/* re-query GUNYAH_VMID_ROOT_VM resources after both IRQs are live */
+		if (!gunyah_rm_get_hyp_resources(rm, GUNYAH_VMID_ROOT_VM, &res)) {
+			hyp_res_entries = le32_to_cpu(res->n_entries);
+			for (i = 0; i < hyp_res_entries; i++) {
+				if (res->entries[i].type == GUNYAH_RESOURCE_TYPE_VCPU &&
+				    le64_to_cpu(res->entries[i].cap_id) != GUNYAH_CAPID_INVAL) {
+					gunyah_rm_set_vcpu_capid(rm, le64_to_cpu(res->entries[i].cap_id));
+					break;
+				}
+			}
+			kfree(res);
+		}
 		break;
 	default:
 		return NOTIFY_DONE;
@@ -867,11 +915,15 @@ static int __init gunyah_rm_init(void)
 {
 	struct device_node *parent_irq_node;
 	struct gunyah_rm *rm __free(kfree) = NULL;
+	struct gunyah_rm_hyp_resources *res = NULL;
 	int ret;
+	u32 i, hyp_res_entries;
 
 	rm = kzalloc(sizeof(*rm), GFP_KERNEL);
 	if (!rm)
 		return -ENOMEM;
+
+	rm->vcpu_capid = GUNYAH_CAPID_INVAL;
 
 	of_node_get(of_root);
 	parent_irq_node = of_irq_find_parent(of_root);
@@ -923,6 +975,22 @@ static int __init gunyah_rm_init(void)
 	rm->miscdev.name = "gunyah";
 	rm->miscdev.minor = MISC_DYNAMIC_MINOR;
 	rm->miscdev.fops = &gunyah_dev_fops;
+
+	/*
+	 * Query RM's own vCPU capid so gunyah_rm_send_request() can donate
+	 * the timeslice to RM on each RPC call.
+	 */
+	if (!gunyah_rm_get_hyp_resources(rm, GUNYAH_VMID_ROOT_VM, &res)) {
+		hyp_res_entries = le32_to_cpu(res->n_entries);
+		for (i = 0; i < hyp_res_entries; i++) {
+			if (res->entries[i].type == GUNYAH_RESOURCE_TYPE_VCPU &&
+			    le64_to_cpu(res->entries[i].cap_id) != GUNYAH_CAPID_INVAL) {
+				gunyah_rm_set_vcpu_capid(rm, le64_to_cpu(res->entries[i].cap_id));
+				break;
+			}
+		}
+		kfree(res);
+	}
 
 	ret = misc_register(&rm->miscdev);
 	if (ret) {

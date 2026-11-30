@@ -129,6 +129,7 @@ struct gunyah_rm_message {
  * @nh: notifier chain for clients interested in RM notification messages
  * @miscdev: /dev/gunyah
  * @parent_fwnode: Parent IRQ fwnode to translate Gunyah hwirqs to Linux irqs
+ * @vcpu_capid: Capability ID of RM's vCPU for timeslice donation
  */
 struct gunyah_rm {
 	struct gunyah_resource tx_ghrsc;
@@ -149,6 +150,7 @@ struct gunyah_rm {
 	struct fwnode_handle *parent_fwnode;
 
 	struct notifier_block pm_nb;
+	u64 vcpu_capid;
 
 	ANDROID_KABI_RESERVE(1);
 	ANDROID_KABI_RESERVE(2);

@@ -503,6 +503,8 @@ enum gunyah_error gunyah_hypercall_addrspace_unmap(u64 capid, u64 extent_capid,
 						   u64 vbase, u32 flags,
 						   u64 offset, u64 size);
 
+enum gunyah_error gunyah_hypercall_vcpu_yield(u64 capid);
+
 /* clang-format off */
 #define GUNYAH_MEMEXTENT_OPTION_TYPE_MASK	GENMASK_ULL(7, 0)
 #define GUNYAH_MEMEXTENT_OPTION_NOSYNC		BIT(31)

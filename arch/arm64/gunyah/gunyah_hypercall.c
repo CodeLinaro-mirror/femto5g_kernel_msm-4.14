@@ -44,6 +44,7 @@ EXPORT_SYMBOL_GPL(arch_is_gunyah_guest);
 #define GUNYAH_HYPERCALL_MSGQ_RECV		GUNYAH_HYPERCALL(0x801C)
 #define GUNYAH_HYPERCALL_ADDRSPACE_MAP		GUNYAH_HYPERCALL(0x802B)
 #define GUNYAH_HYPERCALL_ADDRSPACE_UNMAP	GUNYAH_HYPERCALL(0x802C)
+#define GUNYAH_HYPERCALL_VCPU_YIELD		GUNYAH_HYPERCALL(0x803B)
 #define GUNYAH_HYPERCALL_ADDRSPACE_CONFIG_VMMIO_RANGE	GUNYAH_HYPERCALL(0x8060)
 #define GUNYAH_HYPERCALL_MEMEXTENT_DONATE	GUNYAH_HYPERCALL(0x8061)
 #define GUNYAH_HYPERCALL_VCPU_RUN		GUNYAH_HYPERCALL(0x8065)
@@ -262,6 +263,26 @@ enum gunyah_error gunyah_hypercall_addrspace_unmap(u64 capid, u64 extent_capid, 
 	return res.a0;
 }
 EXPORT_SYMBOL_GPL(gunyah_hypercall_addrspace_unmap);
+
+/**
+ * gunyah_hypercall_vcpu_yield() - Donate the calling vCPU's remaining timeslice to a target vCPU
+ * @capid: Capability ID of the target vCPU (e.g. RM's vCPU) to donate time to
+ */
+enum gunyah_error gunyah_hypercall_vcpu_yield(u64 capid)
+{
+	struct arm_smccc_res res;
+
+	if (capid == GUNYAH_CAPID_INVAL)
+		return GUNYAH_ERROR_ARG_INVAL;
+
+	arm_smccc_1_1_hvc(GUNYAH_HYPERCALL_VCPU_YIELD,
+			0x1,    /* yield to thread, donate timeslice to target */
+			capid,  /* arg1: target thread capid */
+			0,      /* Reserved, keep 0 */
+			&res);
+	return res.a0;
+}
+EXPORT_SYMBOL_GPL(gunyah_hypercall_vcpu_yield);
 
 /**
  * gunyah_hypercall_memextent_donate() - Donate memory from one memory extent to another
