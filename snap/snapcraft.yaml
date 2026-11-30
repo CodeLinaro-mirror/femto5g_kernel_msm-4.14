@@ -75,32 +75,96 @@ parts:
     prime:
       - -*
 
-  # Provide the initrd for Ubuntu Core.
-  # The initrd includes important things such as snap-bootstrap which
-  # orchestrates the entire Ubuntu Core installation process. The documentation
-  # for this tool can be found here:
-  # https://github.com/snapcore/snapd/blob/master/cmd/snap-bootstrap/README.md
+  # Provide the initrd for Ubuntu Core mini, in the unified kernel image U-Boot
+  # of the gadget snaps boots with ukiboot, named kernel.efi at the top of the
+  # snap, as a pc kernel snap names the one grub chainloads (ADR-0080 of
+  # core-base).
   #
-  # The boot storage (UFS), device mapper, dm-crypt and OP-TEE are built into
-  # the kernel, so the initrd needs no modules nor firmware to reach the root.
-  initrd:
+  # The initrd is a single static Rust binary which maps the dm-verity base snap
+  # of the active A/B slot and pivots into it. It runs no shell, spawns no second
+  # process and waits on no udev. It carries no modules and no firmware. The
+  # kernel builds in everything the boards reach their root through - UFS and its
+  # PHY, the clock, interconnect, RPMh, pinctrl and SMMU drivers of the SoC,
+  # device mapper and squashfs - and the initrd mounts nothing else. A driver that
+  # asks for firmware while the initrd runs, a QUP serial engine the bootloader
+  # left unprogrammed, defers until the root is in place, and the kernel snap's
+  # firmware serves it then.
+  #
+  # mkuki.sh builds the initrd with mkinitrd.sh, given the options after '--',
+  # signs the kernel, built from source, with the key of the build, and puts it
+  # and the initrd in one PE image with systemd-stub, signed as a whole for the
+  # db of U-Boot's UEFI Secure Boot. The kernel has to be signed too: U-Boot's
+  # LoadImage verifies what systemd-stub loads. It has to be Ubuntu's
+  # systemd-stub: secboot knows the image for an Ubuntu Core UKI by its SBAT, and
+  # predicts what it measures from that. No .cmdline section, which mkuki.sh
+  # refuses: U-Boot passes the mode, the slot, the partitions and the gate word
+  # on the command line, which systemd-stub measures into PCR 12. It writes
+  # manifest-initramfs.yaml-<kernel version>, what kernel.efi is built from.
+  #
+  # Neither the initrd nor vmlinuz is primed: kernel.efi carries both.
+  uki:
     after:
-      - firmware
       - kernel
+      - systemd-boot-efi
       - test-signing-keys
-    plugin: initrd
-    initrd-build-efi-image: true
-    initrd-efi-image-key:  "Canonical-dev.key"
-    initrd-efi-image-cert: "Canonical-dev.crt"
-    initrd-modules:
-      - nls_iso8859-1
-      - rtc-pm8xxx
-      - tcsrcc_x1e80100
-    initrd-firmware:
-      - qcom/qcs6490/qupv3fw.elf.zst
-      - qcom/sa8775p/qupv3fw.elf.zst
+    plugin: nil
+    source: https://git.launchpad.net/~ondrak/+git/uc-mini-initramfs
+    source-type: git
+    source-branch: master
+    override-pull: |
+      craftctl default
+      # rustup installs the toolchain rust-toolchain.toml pins, and the musl target
+      # with it, the first time cargo runs. Doing that here keeps the download in
+      # the phase which is meant to reach the network, and fails at the pull step
+      # rather than part way through a build if it cannot
+      cargo --version
+    override-build: |
+      # mkinitrd.sh picks the linker itself: the native cc when building on arm64,
+      # gcc-aarch64-linux-gnu when cross building on amd64. The build runs as root
+      # in an unprivileged container, which cannot mknod /dev/console - it falls
+      # back to fakeroot for that. The stub is the one the systemd-boot-efi part
+      # staged
+      kver="$(basename "${CRAFT_STAGE}/modules/"*)"
+      ./mkuki.sh \
+          --arch "${CRAFT_ARCH_BUILD_FOR}" \
+          --kernel "${CRAFT_STAGE}/vmlinuz" \
+          --sign-kernel \
+          --uname "${kver}" \
+          --key "${CRAFT_STAGE}/signing/Canonical-dev.key" \
+          --cert "${CRAFT_STAGE}/signing/Canonical-dev.crt" \
+          --output "${CRAFT_PART_INSTALL}/kernel.efi" \
+          --manifest "${CRAFT_PART_INSTALL}/manifest-initramfs.yaml-${kver}" \
+          -- \
+          --kernelver "${kver}" \
+          --kerneldir "${CRAFT_STAGE}/modules" \
+          --module llcc-qcom \
+          --module spi-geni-qcom \
+          --module tcsrcc_x1e80100 \
+          --firmwaredir "${CRAFT_STAGE}/firmware" \
+          --firmware qcom/qcs6490/qupv3fw.elf \
+          --firmware qcom/sa8775p/qupv3fw.elf \
+          --compress "none" \
+          --snapd-info "${CRAFT_PART_INSTALL}/snapd-info"
     prime:
-      - -kernel.efi-*
+      - kernel.efi
+      - snapd-info
+      - manifest-initramfs.yaml-*
+
+  # systemd-stub of the build-for architecture, for mkuki.sh to find in the
+  # stage, with its changelog, which gives the manifest its version. From
+  # stonking until the fix of the boot stall is SRUed to resolute; then
+  # stage-packages again, with the same stage and prime:
+  #   plugin: nil
+  #   stage-packages:
+  #     - systemd-boot-efi
+  systemd-boot-efi:
+    plugin: dump
+    source: http://nl.archive.ubuntu.com/ubuntu/pool/universe/s/systemd/systemd-boot-efi_261.3-0ubuntu3_arm64.deb
+    stage:
+      - usr/lib/systemd/boot/efi/linuxaa64.efi.stub
+      - usr/share/doc/systemd-boot-efi
+    prime:
+      - -*
 
   # Firmware of the supported boards: remoteprocs (adsp, cdsp, wpss, gpdsp),
   # GPU, video, QUP serial engines, Wi-Fi and Bluetooth. The trim-firmware tool
@@ -216,6 +280,9 @@ parts:
     prime:
       - -*
 
+build-snaps:
+  - rustup
+
 build-packages:
   - bison
   - ccache
@@ -234,9 +301,11 @@ build-packages:
   - python3-pyelftools
   - python3-serial
   - sbsigntool
+  - systemd-ukify
   - u-boot-tools
   - uuid-dev
   - wget
+  - zstd
   - on amd64:
     - gcc-aarch64-linux-gnu
   - on arm64:

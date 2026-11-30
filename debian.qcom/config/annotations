@@ -192,6 +192,9 @@ CONFIG_REGULATOR_TWL4030                        note<'Ubuntu Core qcom: unavaila
 CONFIG_RPMB                                     policy<{'arm64': 'y'}>
 CONFIG_RPMB                                     note<'UFS RPMB for OP-TEE secure storage; built in as SCSI_UFSHCD and OPTEE need RPMB || !RPMB'>
 
+CONFIG_RTC_DRV_PM8XXX                           policy<{'arm64': 'y'}>
+CONFIG_RTC_DRV_PM8XXX                           note<'Ubuntu Core mini: sets the clock from the PMIC RTC before the initrd, which carries no modules, checks the time against assertions'>
+
 CONFIG_RTC_DRV_TWL4030                          policy<{'arm64': 'n'}>
 CONFIG_RTC_DRV_TWL4030                          note<'Ubuntu Core qcom: unavailable with the drivers of other SoCs disabled'>
 
