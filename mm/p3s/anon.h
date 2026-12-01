@@ -8,6 +8,7 @@
 #include <linux/pagemap.h>
 #include <linux/rmap.h>
 #include <linux/swap.h>
+#include <linux/uaccess.h>
 #include <linux/userfaultfd_k.h>
 
 #include "../internal.h"
@@ -401,6 +402,49 @@ static inline void p3s_swapin_map_sibling_slices(struct vm_fault *vmf,
 }
 
 #ifdef CONFIG_USERFAULTFD
+/**
+ * p3s_uffd_mk_slice_pte - Account and build the PTE of a sibling folio slice
+ * @folio: Sibling folio that backs the 16KB window of @addr
+ * @vma: Destination VMA
+ * @addr: Destination address of the slice
+ * @writable: Whether the mapping should be writable
+ * @flags: Userfaultfd atomic flags
+ *
+ * The caller holds the page table lock and has copied the slice data into
+ * @folio. Add the new mapping to the rmap of @folio and to the anon RSS of
+ * the mm. The mapping takes over the reference that
+ * p3s_anon_folio_lookaround_pte() took, so the caller must install the
+ * returned PTE before it drops the lock.
+ *
+ * Return: the PTE that maps the slice of @folio at @addr.
+ */
+static inline pte_t p3s_uffd_mk_slice_pte(struct folio *folio,
+					  struct vm_area_struct *vma,
+					  unsigned long addr, bool writable,
+					  uffd_flags_t flags)
+{
+	pte_t pte;
+
+	flush_dcache_folio(folio);
+
+	/*
+	 * Make the caller's copy into the slice visible before its
+	 * set_pte_at(). __folio_mark_uptodate() does this for a new folio, but
+	 * this folio is already uptodate.
+	 */
+	smp_wmb();
+
+	p3s_anon_folio_reuse(folio, vma, addr);
+	pte = vma_pte_add_slice(vma, addr,
+				mk_pte(&folio->page, vma->vm_page_prot));
+	pte = pte_mkdirty(pte);
+	if (writable)
+		pte = pte_mkwrite(pte, vma);
+	if (flags & MFILL_ATOMIC_WP)
+		pte = pte_mkuffd_wp(pte);
+	return pte;
+}
+
 /*
  * p3s_uffd_install_anon_folio - Look around and reuse existing folio slice for userfaultfd
  * @dst_vma: Destination VMA
@@ -435,23 +479,98 @@ static inline bool p3s_uffd_install_anon_folio(struct vm_area_struct *dst_vma,
 		mte_clear_slice_tags(folio_address(existing_folio) + offset);
 	memcpy(folio_address(existing_folio) + offset,
 	       folio_address(folio) + offset, PAGE_SIZE_4KB);
-	flush_dcache_folio(existing_folio);
-
-	/* Order the copy before the PTE, as __folio_mark_uptodate() does */
-	smp_wmb();
-
-	p3s_anon_folio_reuse(existing_folio, dst_vma, dst_addr);
-	*dst_pte_val = vma_pte_add_slice(dst_vma, dst_addr,
-					 mk_pte(&existing_folio->page,
-						 dst_vma->vm_page_prot));
-	*dst_pte_val = pte_mkdirty(*dst_pte_val);
-	if (writable)
-		*dst_pte_val = pte_mkwrite(*dst_pte_val, dst_vma);
-	if (flags & MFILL_ATOMIC_WP)
-		*dst_pte_val = pte_mkuffd_wp(*dst_pte_val);
+	*dst_pte_val = p3s_uffd_mk_slice_pte(existing_folio, dst_vma, dst_addr,
+					     writable, flags);
 
 	folio_put(folio);
 	return true;
+}
+
+/**
+ * p3s_uffd_copy_into_sibling - Fill a UFFDIO_COPY slice in a sibling folio
+ * @dst_pmd: PMD covering @dst_addr
+ * @dst_vma: Destination VMA
+ * @dst_addr: Destination address of the 4KB slice
+ * @src_addr: User address of the 4KB source data
+ * @flags: Userfaultfd atomic flags
+ *
+ * If a sibling folio can back the slice at @dst_addr, copy the source data
+ * straight into the sibling folio and map the slice. This avoids filling a
+ * new folio in mfill_atomic_pte_copy() that p3s_uffd_install_anon_folio()
+ * would then copy into the sibling folio and put.
+ *
+ * p3s_anon_folio_lookaround_pte() accepts a sibling folio only if its PTEs
+ * in this window are its only mappings and nothing else references it.
+ * Every path that fills an unmapped slice of such a folio does so under the
+ * page table lock of the window, after checking that the PTE of the slice
+ * is none. This function holds that lock across the copy and set_pte_at().
+ *
+ * The lock is a spinlock, so the copy runs with page faults disabled. If
+ * reading the source faults, the slice stays unmapped. Bytes that the
+ * failed copy wrote into it are never seen, because whichever path maps the
+ * slice later first writes all 4KB of it, with a full copy or with zeroes.
+ *
+ * Return: 0 if the slice was copied and mapped, -EFAULT if reading the
+ * source faulted, or -EAGAIN if the caller has to take the normal path,
+ * for example because the PTE is not none or no sibling folio can back the
+ * slice.
+ */
+static inline int p3s_uffd_copy_into_sibling(pmd_t *dst_pmd,
+					     struct vm_area_struct *dst_vma,
+					     unsigned long dst_addr,
+					     unsigned long src_addr,
+					     uffd_flags_t flags)
+{
+	struct mm_struct *mm = dst_vma->vm_mm;
+	unsigned long offset, left;
+	struct folio *folio;
+	int ret = -EAGAIN;
+	spinlock_t *ptl;
+	pte_t *pte, entry;
+	void *kaddr;
+
+	/*
+	 * A private /dev/zero mapping is anonymous but keeps vm_file. Leave it
+	 * to mfill_atomic_install_pte(), which checks the file size.
+	 */
+	if (!vma_is_p3s_4k(dst_vma) || !vma_is_anonymous(dst_vma) ||
+	    dst_vma->vm_file || !dst_vma->anon_vma)
+		return -EAGAIN;
+
+	pte = pte_offset_map_lock(mm, dst_pmd, dst_addr, &ptl);
+	if (!pte)
+		return -EAGAIN;
+	if (!pte_none_mostly(ptep_get(pte)))
+		goto unlock;
+
+	folio = p3s_anon_folio_lookaround_pte(dst_vma, pte, dst_addr);
+	if (!folio)
+		goto unlock;
+
+	offset = (unsigned long)vma_slice_offset(dst_vma, dst_addr) << PAGE_SHIFT_4KB;
+	kaddr = folio_address(folio) + offset;
+
+	pagefault_disable();
+	left = copy_from_user(kaddr, (const void __user *)src_addr,
+			      PAGE_SIZE_4KB);
+	pagefault_enable();
+	if (left) {
+		folio_put(folio);
+		ret = -EFAULT;
+		goto unlock;
+	}
+
+	/* copy_from_user() left the slice's old MTE tags, so clear them */
+	if (dst_vma->vm_flags & VM_MTE)
+		mte_clear_slice_tags(kaddr);
+	entry = p3s_uffd_mk_slice_pte(folio, dst_vma, dst_addr,
+				      dst_vma->vm_flags & VM_WRITE, flags);
+	set_pte_at(mm, dst_addr, pte, entry);
+	update_mmu_cache(dst_vma, dst_addr, pte);
+	ret = 0;
+unlock:
+	pte_unmap_unlock(pte, ptl);
+	return ret;
 }
 
 /*
@@ -967,6 +1086,15 @@ static inline bool p3s_uffd_install_anon_folio(struct vm_area_struct *dst_vma,
 					       uffd_flags_t flags)
 {
 	return false;
+}
+
+static inline int p3s_uffd_copy_into_sibling(pmd_t *dst_pmd,
+					     struct vm_area_struct *dst_vma,
+					     unsigned long dst_addr,
+					     unsigned long src_addr,
+					     uffd_flags_t flags)
+{
+	return -EAGAIN;
 }
 
 static inline unsigned int p3s_uffd_move_nr_slices(struct vm_area_struct *vma,

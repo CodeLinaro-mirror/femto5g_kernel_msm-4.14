@@ -218,6 +218,12 @@ int mfill_atomic_install_pte(pmd_t *dst_pmd,
 			folio_add_lru(folio);
 		folio_add_file_rmap_pte(folio, page, dst_vma);
 	} else {
+		/*
+		 * p3s_uffd_install_anon_folio() returns true if it copied the
+		 * slice into a sibling folio. It has then built _dst_pte for the
+		 * sibling folio, accounted that mapping and put folio, so skip
+		 * the accounting of folio below.
+		 */
 		if (p3s_uffd_install_anon_folio(dst_vma, dst_pte, dst_addr,
 						folio, &_dst_pte, writable, flags))
 			goto setpte;
@@ -256,6 +262,15 @@ static int mfill_atomic_pte_copy(pmd_t *dst_pmd,
 	struct folio *folio;
 
 	if (!*foliop) {
+		bool src_faulted;
+
+		/* Try to copy the slice straight into a sibling folio first */
+		ret = p3s_uffd_copy_into_sibling(dst_pmd, dst_vma, dst_addr,
+						 src_addr, flags);
+		if (!ret)
+			goto out;
+		src_faulted = ret == -EFAULT;
+
 		ret = -ENOMEM;
 
 		/* 4KB tasks copy into one slice: leave no stale data in the others */
@@ -264,6 +279,18 @@ static int mfill_atomic_pte_copy(pmd_t *dst_pmd,
 					0, dst_vma, dst_addr, false);
 		if (!folio)
 			goto out;
+
+		/*
+		 * The copy into a sibling folio above faulted on the source,
+		 * and an atomic copy into the new folio would fault again.
+		 * -ENOENT makes the caller drop its locks and copy with page
+		 * faults enabled.
+		 */
+		if (src_faulted) {
+			ret = -ENOENT;
+			*foliop = folio;
+			goto out;
+		}
 
 		kaddr = kmap_local_folio(folio, 0);
 		/*
