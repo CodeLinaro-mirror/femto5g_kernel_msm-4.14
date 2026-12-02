@@ -1038,6 +1038,9 @@ void pkvm_host_reclaim_page(struct kvm *kvm, phys_addr_t ipa)
 	struct mm_struct *mm = kvm->mm;
 	struct page *page;
 
+	if (!kvm_vm_is_protected(kvm))
+		return;
+
 	write_lock(&kvm->mmu_lock);
 	mapping = pkvm_mapping_iter_first(&pgt->pkvm_mappings, ipa, ipa + PAGE_SIZE - 1);
 	if (mapping)
