@@ -402,6 +402,7 @@ CONFIG_BCMDHD_SDIO_IRQ                          policy<{'arm64': '-'}>
 CONFIG_BCMDHD_USB                               policy<{'arm64': '-'}>
 CONFIG_BERLIN2_ADC                              policy<{'arm64': '-'}>
 CONFIG_BINDGEN_VERSION_TEXT                     policy<{'arm64': '-'}>
+CONFIG_BINFMT_MISC                              policy<{'arm64': 'y'}>
 CONFIG_BLK_CGROUP_IOLATENCY                     policy<{'arm64': 'n', 'arm64-qcom-rt': 'y'}>
 CONFIG_BLK_DEV_RUST_NULL                        policy<{'arm64': '-'}>
 CONFIG_BRIDGE_EBT_BROUTE                        policy<{'arm64': 'm', 'arm64-qcom-rt': '-'}>
