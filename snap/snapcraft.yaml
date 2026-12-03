@@ -196,6 +196,18 @@ parts:
         rm "${CRAFT_STAGE}/${name}.its"
       done
 
+  renesas-firmware:
+    plugin: nil
+    override-build: |
+      # install renesas firmware only if it exists locally
+      mkdir -p "${CRAFT_PART_INSTALL}/firmware"
+      if [ -f "${CRAFT_PROJECT_DIR}/snap/local/renesas-firmware/renesas_usb_fw.mem" ]; then
+        install -m644 "${CRAFT_PROJECT_DIR}/snap/local/renesas-firmware/renesas_usb_fw.mem" "${CRAFT_PART_INSTALL}/firmware/renesas_usb_fw.mem"
+      else
+        echo "putting in empty file instead of renesas  firmware for RB3 gen2, USB does not work without anyway"
+        touch "${CRAFT_PART_INSTALL}/firmware/renesas_usb_fw.mem"
+      fi
+
 build-packages:
   - bison
   - ccache
