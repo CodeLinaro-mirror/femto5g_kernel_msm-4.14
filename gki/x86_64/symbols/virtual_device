@@ -702,6 +702,7 @@
   ieee80211_beacon_loss
   ieee80211_calc_rx_airtime
   ieee80211_channel_to_freq_khz
+  __ieee80211_create_tpt_led_trigger
   ieee80211_find_sta_by_ifaddr
   ieee80211_get_key_rx_seq
   ieee80211_next_txq
