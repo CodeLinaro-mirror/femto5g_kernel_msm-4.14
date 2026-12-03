@@ -2573,6 +2573,7 @@ CONFIG_SYS_SUPPORTS_SH_CMT                      policy<{'arm64': '-'}>
 CONFIG_SYS_SUPPORTS_SH_TMU                      policy<{'arm64': '-'}>
 CONFIG_TAP                                      policy<{'arm64': 'y'}>
 CONFIG_TCG_TIS_SYNQUACER                        policy<{'arm64': '-'}>
+CONFIG_TCG_FTPM_TEE                             policy<{'arm64': 'y'}>
 CONFIG_TEE_STMM_EFI                             policy<{'arm64': 'n'}>
 CONFIG_TEGRA186_GPC_DMA                         policy<{'arm64': '-'}>
 CONFIG_TEGRA186_TIMER                           policy<{'arm64': '-'}>
