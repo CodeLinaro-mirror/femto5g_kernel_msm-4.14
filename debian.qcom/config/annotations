@@ -45,6 +45,9 @@ CONFIG_CRYPTO_AUTHENC                           note<'selected by the built in D
 CONFIG_CRYPTO_ESSIV                             policy<{'arm64': 'y'}>
 CONFIG_CRYPTO_ESSIV                             note<'selected by the built in DM_CRYPT'>
 
+CONFIG_CRYPTO_LIB_BLAKE2B                       policy<{'arm64': 'y'}>
+CONFIG_CRYPTO_LIB_BLAKE2B                       note<'selected by SCSI_UFSHCD=y with RPMB=y: BLAKE2b RPMB dev_id of UFS (657eff806d38)'>
+
 CONFIG_DM_BUFIO                                 policy<{'arm64': 'y'}>
 CONFIG_DM_BUFIO                                 note<'selected by DM_VERITY, built in with it'>
 
