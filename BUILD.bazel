@@ -1702,6 +1702,8 @@ devicetree_library(
 devicetree_library(
     name = "dtc_includes_aarch64",
     hdrs = glob([
+        "scripts/dtc/include-prefixes/arm/**/*.h",
+        "scripts/dtc/include-prefixes/arm/**/*.dtsi",
         "scripts/dtc/include-prefixes/arm64/**/*.h",
         "scripts/dtc/include-prefixes/arm64/**/*.dtsi",
     ]),
