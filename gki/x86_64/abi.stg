@@ -283833,6 +283833,14 @@ function {
   parameter_id: 0x2c0e0dce
 }
 function {
+  id: 0x4eca3251
+  return_type_id: 0x18ea6ae3
+  parameter_id: 0x3e10b518
+  parameter_id: 0x36d130d1
+  parameter_id: 0x18bd6530
+  parameter_id: 0x6720d32f
+}
+function {
   id: 0x4f33ba92
   return_type_id: 0x21003da7
   parameter_id: 0x3b04bead
@@ -283921,6 +283929,11 @@ function {
   parameter_id: 0x36cf7d65
   parameter_id: 0x0dc3cfbb
   parameter_id: 0x18bd6530
+}
+function {
+  id: 0x50f3b181
+  return_type_id: 0x18ea6ae3
+  parameter_id: 0x4585663f
 }
 function {
   id: 0x50fe761e
@@ -297954,6 +297967,14 @@ function {
   parameter_id: 0xa52a0930
 }
 function {
+  id: 0x9c60e511
+  return_type_id: 0x6720d32f
+  parameter_id: 0x0ee13889
+  parameter_id: 0x92233392
+  parameter_id: 0x4754c3e4
+  parameter_id: 0x4478ba6b
+}
+function {
   id: 0x9c6235aa
   return_type_id: 0x6720d32f
   parameter_id: 0x0483e6f8
@@ -310625,6 +310646,15 @@ elf_symbol {
   full_name: "anon_inode_getfd"
 }
 elf_symbol {
+  id: 0xf2d017ff
+  name: "anon_inode_getfile"
+  is_defined: true
+  symbol_type: FUNCTION
+  crc: 0x6d9bec61
+  type_id: 0x4eca3251
+  full_name: "anon_inode_getfile"
+}
+elf_symbol {
   id: 0x520c1997
   name: "arc4_crypt"
   is_defined: true
@@ -319644,6 +319674,15 @@ elf_symbol {
   crc: 0xb9336628
   type_id: 0x019aa1b7
   full_name: "fd_install"
+}
+elf_symbol {
+  id: 0xedcfa797
+  name: "fget"
+  is_defined: true
+  symbol_type: FUNCTION
+  crc: 0xd8b6be32
+  type_id: 0x50f3b181
+  full_name: "fget"
 }
 elf_symbol {
   id: 0xffbe24f4
@@ -331570,6 +331609,15 @@ elf_symbol {
   full_name: "schedule"
 }
 elf_symbol {
+  id: 0xeb3785c4
+  name: "schedule_hrtimeout_range_clock"
+  is_defined: true
+  symbol_type: FUNCTION
+  crc: 0x8616e24b
+  type_id: 0x9c60e511
+  full_name: "schedule_hrtimeout_range_clock"
+}
+elf_symbol {
   id: 0x34a94ed3
   name: "schedule_timeout"
   is_defined: true
@@ -343097,6 +343145,7 @@ interface {
   symbol_id: 0xa9ac83b8
   symbol_id: 0xd8dbec6e
   symbol_id: 0x95eaf556
+  symbol_id: 0xf2d017ff
   symbol_id: 0x520c1997
   symbol_id: 0x2d3715da
   symbol_id: 0xc8d3f513
@@ -344098,6 +344147,7 @@ interface {
   symbol_id: 0x60ad6fbc
   symbol_id: 0x4d19b716
   symbol_id: 0xc3077f07
+  symbol_id: 0xedcfa797
   symbol_id: 0xffbe24f4
   symbol_id: 0x46b6e531
   symbol_id: 0x5b67fea4
@@ -345421,6 +345471,7 @@ interface {
   symbol_id: 0xda5d60be
   symbol_id: 0x33ee29b2
   symbol_id: 0x11ca9115
+  symbol_id: 0xeb3785c4
   symbol_id: 0x34a94ed3
   symbol_id: 0xb05cd7bd
   symbol_id: 0xf41c5e13
