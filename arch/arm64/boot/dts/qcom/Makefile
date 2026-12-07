@@ -51,9 +51,11 @@ dtb-$(CONFIG_ARCH_QCOM)	+= lemans-evk.dtb
 
 lemans-evk-emmc-dtbs := lemans-evk.dtb lemans-evk-emmc.dtbo
 dtb-$(CONFIG_ARCH_QCOM) += lemans-evk-emmc.dtb
+dtb-$(CONFIG_ARCH_QCOM) += lemans-evk-emmc.dtbo
 
 lemans-evk-sd-card-dtbs := lemans-evk.dtb lemans-evk-sd-card.dtbo
 dtb-$(CONFIG_ARCH_QCOM) += lemans-evk-sd-card.dtb
+dtb-$(CONFIG_ARCH_QCOM) += lemans-evk-sd-card.dtbo
 
 lemans-evk-camera-csi1-imx577-dtbs	:= lemans-evk.dtb lemans-evk-camera-csi1-imx577.dtbo
 lemans-evk-camera-dtbs	:= lemans-evk.dtb lemans-evk-camera.dtbo
@@ -104,11 +106,13 @@ dtb-$(CONFIG_ARCH_QCOM)	+= monaco-evk-raspberrypi-dsi-7inch.dtb
 
 monaco-evk-emmc-dtbs := monaco-evk.dtb monaco-evk-emmc.dtbo
 dtb-$(CONFIG_ARCH_QCOM) += monaco-evk-emmc.dtb
+dtb-$(CONFIG_ARCH_QCOM) += monaco-evk-emmc.dtbo
 
 dtb-$(CONFIG_ARCH_QCOM)	+= monaco-evk-ifp-mezzanine.dtbo
 
 monaco-evk-sd-card-dtbs := monaco-evk.dtb monaco-evk-sd-card.dtbo
 dtb-$(CONFIG_ARCH_QCOM) += monaco-evk-sd-card.dtb
+dtb-$(CONFIG_ARCH_QCOM) += monaco-evk-sd-card.dtbo
 
 dtb-$(CONFIG_ARCH_QCOM)	+= msm8216-samsung-fortuna3g.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-acer-a1-724.dtb
@@ -624,6 +628,7 @@ dtb-$(CONFIG_ARCH_QCOM)	+= purwa-camx-el2.dtbo
 qcs5430-fps-camx-dtbs   := qcs6490-rb3gen2.dtb qcs5430-fps-camx.dtbo
 
 dtb-$(CONFIG_ARCH_QCOM) += qcs5430-fps-camx.dtb
+dtb-$(CONFIG_ARCH_QCOM) += qcs5430-fps-camx.dtbo
 
 qcs615-ride-camx-dtbs	:= qcs615-ride.dtb qcs615-ride-camx.dtbo
 
