@@ -1465,6 +1465,9 @@ CONFIG_PCIE_MEDIATEK                            policy<{'arm64': '-'}>
 CONFIG_PCIE_MEDIATEK_GEN3                       policy<{'arm64': '-'}>
 CONFIG_PCIE_MOBIVEIL_PLAT                       policy<{'arm64': '-'}>
 CONFIG_PCIE_NXP_S32G                            policy<{'arm64': '-'}>
+CONFIG_PCIE_QCOM                                policy<{'arm64': 'm'}>
+CONFIG_PCIE_QCOM                                note<'no PCIe device is needed to reach the root filesystem: link training runs once userspace loads it, not before init'>
+
 CONFIG_PCIE_QCOM_EP                             policy<{'arm64': 'n'}>
 CONFIG_PCIE_RCAR_EP                             policy<{'arm64': '-'}>
 CONFIG_PCIE_RCAR_GEN4                           policy<{'arm64': '-'}>
