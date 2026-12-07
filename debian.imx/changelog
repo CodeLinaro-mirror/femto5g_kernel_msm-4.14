@@ -1,3 +1,10 @@
+linux-imx (7.0.0-2051.52-uci) resolute; urgency=medium
+
+  * [all] Build upstream ubuntu-core-initramfs
+  * [all] Seed patched systemd-bootchart with root switch fix
+
+ -- Ondrej Kubik <ondrej.kubik@canonical.com>  Mon, 07 Dec 2026 16:18:30 +0000
+
 linux-imx (7.0.0-2051.51) resolute; urgency=medium
 
   [ Ubuntu: 7.0.0-51.51 ]
