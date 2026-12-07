@@ -53,6 +53,7 @@ config GKI_HIDDEN_SND_CONFIGS
 	select SND_PCM_ELD
 	select SND_JACK
 	select SND_JACK_INPUT_DEV
+	select ACPI_NHLT if (ACPI)
 	select SND_INTEL_NHLT if (ACPI)
 	help
 	  Dummy config option used to enable hidden SND configs.
