@@ -2130,7 +2130,7 @@ bool kvm_handle_pvm_smc64(struct kvm_vcpu *vcpu, u64 *exit_code)
 	struct pkvm_hyp_vm *vm;
 	struct pkvm_hyp_vcpu *hyp_vcpu;
 	struct arm_smccc_1_2_regs regs;
-	struct arm_smccc_1_2_regs res;
+	struct arm_smccc_1_2_regs res = {};
 	DECLARE_REG(u64, func_id, ctxt, 0);
 	int ret;
 
