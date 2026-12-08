@@ -54,6 +54,7 @@ _COMMON_GKI_MODULES_LIST = [
     "drivers/virtio/virtio_pci.ko",
     "drivers/virtio/virtio_pci_legacy_dev.ko",
     "drivers/virtio/virtio_pci_modern_dev.ko",
+    "fs/incfs/incrementalfs.ko",
     "fs/netfs/netfs.ko",
     "kernel/kheaders.ko",
     "lib/crc/crc-ccitt.ko",
