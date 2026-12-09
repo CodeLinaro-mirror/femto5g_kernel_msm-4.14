@@ -857,6 +857,10 @@ static int _fuse_atomic_open(struct inode *dir, struct dentry *entry,
 	if (invalid_nodeid(outentry.nodeid) || fuse_invalid_attr(&outentry.attr))
 		goto out_free_ff;
 
+	if ((flags & O_CREAT) && (outopen.open_flags & FOPEN_FILE_CREATED) &&
+	    !S_ISREG(outentry.attr.mode))
+		goto out_free_ff;
+
 	ff->fh = outopen.fh;
 	ff->nodeid = outentry.nodeid;
 	ff->open_flags = outopen.open_flags;
@@ -957,11 +961,19 @@ static int _fuse_atomic_open(struct inode *dir, struct dentry *entry,
 	if (S_ISDIR(mode) || S_ISDIR(outentry.attr.mode))
 		ff->open_flags &= ~FOPEN_DIRECT_IO;
 
-	if (S_ISLNK(outentry.attr.mode)) {
+	if (!S_ISREG(inode->i_mode) &&
+	    (!S_ISDIR(inode->i_mode) || (file->f_mode & FMODE_WRITE) ||
+	     (flags & (O_CREAT | O_TRUNC)))) {
+		if (S_ISDIR(inode->i_mode) && !fc->no_opendir) {
+			flags &= ~(O_CREAT | O_EXCL | O_TRUNC);
+			fuse_sync_release(NULL, ff, flags);
+		} else {
+			fuse_file_free(ff);
+		}
 		err = finish_no_open(file, entry);
 		if (!alias)
 			dget(entry);
-	} else  {
+	} else {
 		err = finish_open(file, entry, generic_file_open);
 		if (err) {
 			fi = get_fuse_inode(inode);
