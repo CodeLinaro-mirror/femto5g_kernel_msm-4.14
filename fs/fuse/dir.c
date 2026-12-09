@@ -924,11 +924,15 @@ static int _fuse_atomic_open(struct inode *dir, struct dentry *entry,
 				 * if it was created - with network file systems other
 				 * clients might have already accessed it.
 				 */
-				fi = get_fuse_inode(inode);
-				fuse_sync_release(fi, ff, flags);
-				fuse_queue_forget(fm->fc, forget, outentry.nodeid, 1);
+				flags &= ~(O_CREAT | O_EXCL | O_TRUNC);
+				/*
+				 * d_splice_alias() already dropped our inode
+				 * reference on error; ff is not yet linked to
+				 * fi->write_files.
+				 */
+				fuse_sync_release(NULL, ff, flags);
 				err = PTR_ERR(alias);
-				goto out_err;
+				goto out_put_forget_req;
 			}
 		}
 
