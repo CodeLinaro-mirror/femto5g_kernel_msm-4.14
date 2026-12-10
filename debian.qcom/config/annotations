@@ -48,6 +48,9 @@ CONFIG_CRYPTO_ESSIV                             note<'selected by the built in D
 CONFIG_CRYPTO_LIB_BLAKE2B                       policy<{'arm64': 'y'}>
 CONFIG_CRYPTO_LIB_BLAKE2B                       note<'selected by SCSI_UFSHCD=y with RPMB=y: BLAKE2b RPMB dev_id of UFS (657eff806d38)'>
 
+CONFIG_DEBUG_INFO_BTF                           policy<{'arm64': 'n'}>
+CONFIG_DEBUG_INFO_BTF                           note<'TODO: update note'>
+
 CONFIG_DM_BUFIO                                 policy<{'arm64': 'y'}>
 CONFIG_DM_BUFIO                                 note<'selected by DM_VERITY, built in with it'>
 
@@ -138,6 +141,9 @@ CONFIG_NUMA_BALANCING_DEFAULT_ENABLED           note<'TODO: update note'>
 CONFIG_OPTEE                                    policy<{'arm64': 'y'}>
 CONFIG_OPTEE                                    note<'Ubuntu Core mini: the initrd measures the boot into the OP-TEE FDE TA'>
 
+CONFIG_PCIE_QCOM                                policy<{'arm64': 'm'}>
+CONFIG_PCIE_QCOM                                note<'no PCIe device is needed to reach the root filesystem: link training runs once userspace loads it, not before init'>
+
 CONFIG_PREEMPT_DYNAMIC                          policy<{'arm64': 'y', 'arm64-qcom-rt': 'n'}>
 CONFIG_PREEMPT_DYNAMIC                          note<'TODO: update note'>
 
@@ -218,6 +224,7 @@ CONFIG_TRUSTED_KEYS_TEE                         note<'trusted keys sealed by OP-
 
 CONFIG_ZRAM                                     policy<{'arm64': 'y'}>
 CONFIG_ZRAM                                     note<'Ubuntu Core: zram swap from early boot'>
+
 
 # ---- Annotations without notes ----
 
@@ -749,6 +756,7 @@ CONFIG_CORESIGHT_TRBE                           policy<{'arm64': 'n'}>
 CONFIG_CPUFREQ_DT_RUST                          policy<{'arm64': '-'}>
 CONFIG_CPUMASK_OFFSTACK                         policy<{'arm64': '-'}>
 CONFIG_CRC7                                     policy<{'arm64': 'y'}>
+CONFIG_CRC8                                     policy<{'arm64': 'm'}>
 CONFIG_CRC_ITU_T                                policy<{'arm64': 'y'}>
 CONFIG_CRYPTO_DEV_ALLWINNER                     policy<{'arm64': '-'}>
 CONFIG_CRYPTO_DEV_CPT                           policy<{'arm64': '-'}>
@@ -812,6 +820,7 @@ CONFIG_CRYPTO_USER_API_HASH                     policy<{'arm64': 'y'}>
 CONFIG_CRYPTO_USER_API_SKCIPHER                 policy<{'arm64': 'y'}>
 CONFIG_CV1800_MBOX                              policy<{'arm64': '-'}>
 CONFIG_CZNIC_PLATFORMS                          policy<{'arm64': '-'}>
+CONFIG_DEBUG_INFO_BTF_MODULES                   policy<{'arm64': '-'}>
 CONFIG_DEBUG_KERNEL_DC                          policy<{'arm64': '-'}>
 CONFIG_DEBUG_MUTEXES                            policy<{'arm64': 'n', 'arm64-qcom-rt': '-'}>
 CONFIG_DEBUG_RWSEMS                             policy<{'arm64': 'n', 'arm64-qcom-rt': '-'}>
@@ -993,6 +1002,7 @@ CONFIG_EINT_MTK                                 policy<{'arm64': '-'}>
 CONFIG_EMAC_ROCKCHIP                            policy<{'arm64': '-'}>
 CONFIG_ETM4X_IMPDEF_FEATURE                     policy<{'arm64': 'n'}>
 CONFIG_EXTCON_RTK_TYPE_C                        policy<{'arm64': '-'}>
+CONFIG_EXT_GROUP_SCHED                          policy<{'arm64': '-'}>
 CONFIG_FB_IMX                                   policy<{'arm64': '-'}>
 CONFIG_FB_PROVIDE_GET_FB_UNMAPPED_AREA          policy<{'arm64': '-'}>
 CONFIG_FB_SH_MOBILE_LCDC                        policy<{'arm64': '-'}>
@@ -1026,6 +1036,7 @@ CONFIG_FSL_MC_UAPI_SUPPORT                      policy<{'arm64': '-'}>
 CONFIG_FSL_QMAN_TEST                            policy<{'arm64': '-'}>
 CONFIG_FS_DAX_PMD                               policy<{'arm64': 'y', 'arm64-qcom-rt': '-'}>
 CONFIG_FUEL_GAUGE_SC27XX                        policy<{'arm64': '-'}>
+CONFIG_FUNCTION_TRACE_ARGS                      policy<{'arm64': '-'}>
 CONFIG_FW_DEVLINK_SYNC_STATE_TIMEOUT            policy<{'arm64': 'y'}>
 CONFIG_GCC_ASM_GOTO_OUTPUT_WORKAROUND           policy<{'arm64': '-'}>
 CONFIG_GENERIC_IRQ_IPI_MUX                      policy<{'arm64': '-'}>
@@ -1380,6 +1391,7 @@ CONFIG_MMC_TMIO_CORE                            policy<{'arm64': '-'}>
 CONFIG_MMP_PDMA                                 policy<{'arm64': '-'}>
 CONFIG_MMP_TDMA                                 policy<{'arm64': '-'}>
 CONFIG_MM_ID                                    policy<{'arm64': 'y', 'arm64-qcom-rt': '-'}>
+CONFIG_MODULE_ALLOW_BTF_MISMATCH                policy<{'arm64': '-'}>
 CONFIG_MSM_GCC_8916                             policy<{'arm64': 'y'}>
 CONFIG_MSM_GCC_8994                             policy<{'arm64': 'y'}>
 CONFIG_MSM_GCC_8998                             policy<{'arm64': 'y'}>
@@ -1457,6 +1469,7 @@ CONFIG_NETFILTER_XT_TARGET_TRACE                policy<{'arm64': 'm', 'arm64-qco
 CONFIG_NET_AIROHA                               policy<{'arm64': '-'}>
 CONFIG_NET_AIROHA_FLOW_STATS                    policy<{'arm64': '-'}>
 CONFIG_NET_AIROHA_NPU                           policy<{'arm64': '-'}>
+CONFIG_NET_SCH_BPF                              policy<{'arm64': '-'}>
 CONFIG_NET_VENDOR_ACTIONS                       policy<{'arm64': '-'}>
 CONFIG_NET_VENDOR_AIROHA                        policy<{'arm64': '-'}>
 CONFIG_NET_VENDOR_ALLWINNER                     policy<{'arm64': '-'}>
@@ -1537,9 +1550,6 @@ CONFIG_PCIE_MEDIATEK                            policy<{'arm64': '-'}>
 CONFIG_PCIE_MEDIATEK_GEN3                       policy<{'arm64': '-'}>
 CONFIG_PCIE_MOBIVEIL_PLAT                       policy<{'arm64': '-'}>
 CONFIG_PCIE_NXP_S32G                            policy<{'arm64': '-'}>
-CONFIG_PCIE_QCOM                                policy<{'arm64': 'm'}>
-CONFIG_PCIE_QCOM                                note<'no PCIe device is needed to reach the root filesystem: link training runs once userspace loads it, not before init'>
-
 CONFIG_PCIE_QCOM_EP                             policy<{'arm64': 'n'}>
 CONFIG_PCIE_RCAR_EP                             policy<{'arm64': '-'}>
 CONFIG_PCIE_RCAR_GEN4                           policy<{'arm64': '-'}>
@@ -1879,6 +1889,7 @@ CONFIG_POWER_RESET_TORADEX_EC                   policy<{'arm64': '-'}>
 CONFIG_PREEMPT_NOTIFIERS                        policy<{'arm64': 'y', 'arm64-qcom-rt': '-'}>
 CONFIG_PREEMPT_RT                               policy<{'arm64': 'n', 'arm64-qcom-rt': 'y'}>
 CONFIG_PREEMPT_RT_NEEDS_BH_LOCK                 policy<{'arm64-qcom-rt': 'n'}>
+CONFIG_PROBE_EVENTS_BTF_ARGS                    policy<{'arm64': '-'}>
 CONFIG_PRU_REMOTEPROC                           policy<{'arm64': '-'}>
 CONFIG_PTDUMP_STAGE2_DEBUGFS                    policy<{'arm64': 'n', 'arm64-qcom-rt': '-'}>
 CONFIG_PTP_QCOM_CLOCK_TSC                       policy<{'arm64': '-'}>
@@ -2130,6 +2141,7 @@ CONFIG_RUST_BITMAP_HARDENED                     policy<{'arm64': '-'}>
 CONFIG_RUST_BUILD_ASSERT_ALLOW                  policy<{'arm64': '-'}>
 CONFIG_RUST_DEBUG_ASSERTIONS                    policy<{'arm64': '-'}>
 CONFIG_RUST_FW_LOADER_ABSTRACTIONS              policy<{'arm64': '-'}>
+CONFIG_RUST_IS_AVAILABLE                        policy<{'arm64': '-'}>
 CONFIG_RUST_OVERFLOW_CHECKS                     policy<{'arm64': '-'}>
 CONFIG_RUST_PHYLIB_ABSTRACTIONS                 policy<{'arm64': '-'}>
 CONFIG_RZG2L_ADC                                policy<{'arm64': '-'}>
@@ -2146,6 +2158,8 @@ CONFIG_SAMPLE_CORESIGHT_SYSCFG                  policy<{'arm64': 'n'}>
 CONFIG_SATA_AHCI_SEATTLE                        policy<{'arm64': '-'}>
 CONFIG_SATA_RCAR                                policy<{'arm64': '-'}>
 CONFIG_SC27XX_ADC                               policy<{'arm64': '-'}>
+CONFIG_SCHED_CLASS_EXT                          policy<{'arm64': '-'}>
+CONFIG_SCHED_PROXY_EXEC                         policy<{'arm64-qcom': 'n'}>
 CONFIG_SCMI_QCOM_MEMLAT_DEVFREQ                 policy<{'arm64': 'm'}>
 CONFIG_SCSI_UFS_AMD_VERSAL2                     policy<{'arm64': '-'}>
 CONFIG_SCSI_UFS_HISI                            policy<{'arm64': '-'}>
@@ -2582,8 +2596,8 @@ CONFIG_SYS_R9A09G057                            policy<{'arm64': '-'}>
 CONFIG_SYS_SUPPORTS_SH_CMT                      policy<{'arm64': '-'}>
 CONFIG_SYS_SUPPORTS_SH_TMU                      policy<{'arm64': '-'}>
 CONFIG_TAP                                      policy<{'arm64': 'y'}>
-CONFIG_TCG_TIS_SYNQUACER                        policy<{'arm64': '-'}>
 CONFIG_TCG_FTPM_TEE                             policy<{'arm64': 'y'}>
+CONFIG_TCG_TIS_SYNQUACER                        policy<{'arm64': '-'}>
 CONFIG_TEE_STMM_EFI                             policy<{'arm64': 'n'}>
 CONFIG_TEGRA186_GPC_DMA                         policy<{'arm64': '-'}>
 CONFIG_TEGRA186_TIMER                           policy<{'arm64': '-'}>
