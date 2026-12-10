@@ -23,8 +23,8 @@ CONFIG_ARM_SCMI_RAW_MODE_SUPPORT_COEX           note<'depends on ARM_SCMI_RAW_MO
 CONFIG_CRYPTO_DEV_HISI_ZIP                      policy<{'arm64': '-'}>
 CONFIG_CRYPTO_DEV_HISI_ZIP                      note<'override master annotations'>
 
-CONFIG_DEBUG_INFO_BTF                           policy<{'arm64': '-'}>
-CONFIG_DEBUG_INFO_BTF                           note<'Needs newer pahole for armhf'>
+CONFIG_DEBUG_INFO_BTF                           policy<{'arm64': 'n'}>
+CONFIG_DEBUG_INFO_BTF                           note<'Disable by default'>
 
 CONFIG_DEFERRED_STRUCT_PAGE_INIT                policy<{'arm64': 'y'}>
 CONFIG_DEFERRED_STRUCT_PAGE_INIT                note<'initialize the struct pages of large memory, i.MX95 8GB, in parallel after boot'>
@@ -108,7 +108,7 @@ CONFIG_NOUVEAU_LEGACY_CTX_SUPPORT               policy<{'arm64': '-'}>
 CONFIG_NOUVEAU_LEGACY_CTX_SUPPORT               note<'Selects CONFIG_DRM_LEGACY which is not wanted'>
 
 CONFIG_NOVA_CORE                                policy<{'arm64': '-'}>
-CONFIG_NOVA_CORE                                note<TODO: update note>
+CONFIG_NOVA_CORE                                note<'TODO: update note'>
 
 CONFIG_NUMA                                     policy<{'arm64': 'n'}>
 CONFIG_NUMA                                     note<'LP:1543165 LP:1557690'>
@@ -133,6 +133,9 @@ CONFIG_PCI_IMX6_HOST                            note<'a module: probed after /in
 
 CONFIG_PCI_MESON                                policy<{'arm64': 'n'}>
 CONFIG_PCI_MESON                                note<'LP: #2007745'>
+
+CONFIG_PINCTRL_IMX91                            policy<{'arm64': 'y'}>
+CONFIG_PINCTRL_IMX91                            note<'i.MX91 pin control: built in, as the uc-mini initrd carries no modules and lpuart1, lpi2c and usdhc wait on it'>
 
 CONFIG_REGULATOR_FIXED_VOLTAGE                  policy<{'arm64': 'y'}>
 CONFIG_REGULATOR_FIXED_VOLTAGE                  note<'boot essential on arm'>
@@ -446,9 +449,9 @@ CONFIG_ARM_DMC620_PMU                           policy<{'arm64': '-'}>
 CONFIG_ARM_FFA_TRANSPORT                        policy<{'arm64': 'y'}>
 CONFIG_ARM_GIC_PM                               policy<{'arm64': '-'}>
 CONFIG_ARM_HISI_UNCORE_DEVFREQ                  policy<{'arm64': '-'}>
+CONFIG_ARM_IMX8M_DDRC_DEVFREQ                   policy<{'arm64': 'y'}>
 CONFIG_ARM_IMX_BUS_DEVFREQ                      policy<{'arm64': 'y'}>
 CONFIG_ARM_IMX_CPUFREQ_DT                       policy<{'arm64': 'y'}>
-CONFIG_ARM_IMX8M_DDRC_DEVFREQ                   policy<{'arm64': 'y'}>
 CONFIG_ARM_MEDIATEK_CCI_DEVFREQ                 policy<{'arm64': '-'}>
 CONFIG_ARM_MEDIATEK_CPUFREQ                     policy<{'arm64': '-'}>
 CONFIG_ARM_MEDIATEK_CPUFREQ_HW                  policy<{'arm64': '-'}>
@@ -558,7 +561,7 @@ CONFIG_BCM_PDC_MBOX                             policy<{'arm64': '-'}>
 CONFIG_BCM_PMB                                  policy<{'arm64': '-'}>
 CONFIG_BCM_SR_THERMAL                           policy<{'arm64': '-'}>
 CONFIG_BCM_VIDEOCORE                            policy<{'arm64': '-'}>
-CONFIG_BD718XX                                  policy<{'arm64': 'y'}>
+CONFIG_BD718XX                                  policy<{'arm64': '-'}>
 CONFIG_BERLIN2_ADC                              policy<{'arm64': '-'}>
 CONFIG_BGMAC                                    policy<{'arm64': '-'}>
 CONFIG_BGMAC_PLATFORM                           policy<{'arm64': '-'}>
@@ -1066,12 +1069,9 @@ CONFIG_DEVFREQ_EVENT_ROCKCHIP_DFI               policy<{'arm64': '-'}>
 CONFIG_DEVICE_THERMAL                           policy<{'arm64': '-'}>
 CONFIG_DEV_DAX_HMEM                             policy<{'arm64': '-'}>
 CONFIG_DEV_DAX_HMEM_DEVICES                     policy<{'arm64': '-'}>
-CONFIG_DM_BUFIO                                 policy<{'arm64': 'y'}>
 CONFIG_DMABUF_HEAPS_DSP                         policy<{'arm64': '-'}>
 CONFIG_DMA_ACPI                                 policy<{'arm64': '-'}>
 CONFIG_DMA_BCM2835                              policy<{'arm64': '-'}>
-CONFIG_DM_VERITY                                policy<{'arm64': 'y'}>
-CONFIG_DM_VERITY_FEC                            policy<{'arm64': 'y'}>
 CONFIG_DMA_NUMA_CMA                             policy<{'arm64': '-'}>
 CONFIG_DMA_PERNUMA_CMA                          policy<{'arm64': '-'}>
 CONFIG_DMA_RESTRICTED_POOL                      policy<{'arm64': 'n'}>
@@ -1428,7 +1428,6 @@ CONFIG_DVB_ZL10036                              policy<{'arm64': '-'}>
 CONFIG_DVB_ZL10039                              policy<{'arm64': '-'}>
 CONFIG_DVB_ZL10353                              policy<{'arm64': '-'}>
 CONFIG_DWC_MIPI_CSI2_HOST                       policy<{'arm64': '-'}>
-CONFIG_DWMAC_IMX8                               policy<{'arm64': 'm'}>
 CONFIG_DWMAC_IPQ806X                            policy<{'arm64': '-'}>
 CONFIG_DWMAC_MEDIATEK                           policy<{'arm64': '-'}>
 CONFIG_DWMAC_MESON                              policy<{'arm64': '-'}>
@@ -2719,7 +2718,7 @@ CONFIG_NVMEM_BCM_OCOTP                          policy<{'arm64': '-'}>
 CONFIG_NVMEM_IMX_OCOTP                          policy<{'arm64': 'y'}>
 CONFIG_NVMEM_IMX_OCOTP_ELE                      policy<{'arm64': 'y'}>
 CONFIG_NVMEM_IMX_OCOTP_FSB_S400                 policy<{'arm64': '-'}>
-CONFIG_NVMEM_IMX_OCOTP_S400                     policy<{'arm64': 'y'}>
+CONFIG_NVMEM_IMX_OCOTP_S400                     policy<{'arm64': 'm'}>
 CONFIG_NVMEM_MESON_EFUSE                        policy<{'arm64': '-'}>
 CONFIG_NVMEM_MESON_MX_EFUSE                     policy<{'arm64': '-'}>
 CONFIG_NVMEM_MTK_EFUSE                          policy<{'arm64': '-'}>
@@ -2765,7 +2764,6 @@ CONFIG_OWL_EMAC                                 policy<{'arm64': '-'}>
 CONFIG_OWL_PM_DOMAINS                           policy<{'arm64': '-'}>
 CONFIG_OWL_PM_DOMAINS_HELPER                    policy<{'arm64': '-'}>
 CONFIG_OWL_TIMER                                policy<{'arm64': '-'}>
-CONFIG_PFUZE100                                 policy<{'arm64': 'y'}>
 CONFIG_P54_COMMON                               policy<{'arm64': '-'}>
 CONFIG_P54_LEDS                                 policy<{'arm64': '-'}>
 CONFIG_P54_PCI                                  policy<{'arm64': '-'}>
@@ -2775,9 +2773,7 @@ CONFIG_P54_USB                                  policy<{'arm64': '-'}>
 CONFIG_PAGE_BLOCK_MAX_ORDER                     policy<{'arm64': '10'}>
 CONFIG_PAGE_SHIFT                               policy<{'arm64': '12'}>
 CONFIG_PAGE_SIZE_4KB                            policy<{'arm64': 'y'}>
-CONFIG_PAHOLE_HAS_LANG_EXCLUDE                  policy<{'arm64': '-'}>
 CONFIG_PAHOLE_HAS_SPLIT_BTF                     policy<{'arm64': '-'}>
-CONFIG_PAHOLE_VERSION                           policy<{'arm64': '0'}>
 CONFIG_PARMAN                                   policy<{'arm64': '-'}>
 CONFIG_PATA_ACPI                                policy<{'arm64': '-'}>
 CONFIG_PCC                                      policy<{'arm64': '-'}>
@@ -2856,10 +2852,10 @@ CONFIG_PCI_XGENE_MSI                            policy<{'arm64': '-'}>
 CONFIG_PCMCIA                                   policy<{'arm64': '-'}>
 CONFIG_PCMCIA_XIRCOM                            policy<{'arm64': '-'}>
 CONFIG_PCS_LYNX                                 policy<{'arm64': 'm'}>
-CONFIG_PCS_XPCS                                 policy<{'arm64': 'y'}>
 CONFIG_PCS_RZN1_MIIC                            policy<{'arm64': '-'}>
+CONFIG_PCS_XPCS                                 policy<{'arm64': 'y'}>
 CONFIG_PECI_NPCM                                policy<{'arm64': '-'}>
-CONFIG_PHYLINK                                  policy<{'arm64': 'y'}>
+CONFIG_PFUZE100                                 policy<{'arm64': '-'}>
 CONFIG_PHY_AIROHA_PCIE                          policy<{'arm64': '-'}>
 CONFIG_PHY_AM654_SERDES                         policy<{'arm64': '-'}>
 CONFIG_PHY_APPLE_ATC                            policy<{'arm64': '-'}>
@@ -3003,8 +2999,6 @@ CONFIG_PINCTRL_CS47L85                          policy<{'arm64': '-'}>
 CONFIG_PINCTRL_CS47L90                          policy<{'arm64': '-'}>
 CONFIG_PINCTRL_GLYMUR                           policy<{'arm64': '-'}>
 CONFIG_PINCTRL_IMX8ULP                          policy<{'arm64': 'y'}>
-CONFIG_PINCTRL_IMX91                            policy<{'arm64': 'y'}>
-CONFIG_PINCTRL_IMX91                            note<'i.MX91 pin control: built in, as the uc-mini initrd carries no modules and lpuart1, lpi2c and usdhc wait on it'>
 CONFIG_PINCTRL_IMX93                            policy<{'arm64': 'y'}>
 CONFIG_PINCTRL_IMX_SCMI                         policy<{'arm64': 'y'}>
 CONFIG_PINCTRL_IPQ4019                          policy<{'arm64': '-'}>
@@ -3441,14 +3435,15 @@ CONFIG_REGULATOR_HI655X                         policy<{'arm64': '-'}>
 CONFIG_REGULATOR_LOCHNAGAR                      policy<{'arm64': '-'}>
 CONFIG_REGULATOR_MT6380                         policy<{'arm64': '-'}>
 CONFIG_REGULATOR_MTK_DVFSRC                     policy<{'arm64': '-'}>
-CONFIG_REGULATOR_PCAP                           policy<{'arm64': '-'}>
 CONFIG_REGULATOR_PCA9450                        policy<{'arm64': 'y'}>
+CONFIG_REGULATOR_PCAP                           policy<{'arm64': '-'}>
 CONFIG_REGULATOR_PF1550_RPMSG                   policy<{'arm64': '-'}>
 CONFIG_REGULATOR_PF5300                         policy<{'arm64': '-'}>
 CONFIG_REGULATOR_QCOM_REFGEN                    policy<{'arm64': '-'}>
 CONFIG_REGULATOR_QCOM_RPM                       policy<{'arm64': '-'}>
 CONFIG_REGULATOR_QCOM_RPMH                      policy<{'arm64': '-'}>
 CONFIG_REGULATOR_QCOM_SMD_RPM                   policy<{'arm64': '-'}>
+CONFIG_REGULATOR_ROHM                           policy<{'arm64': 'y'}>
 CONFIG_REGULATOR_RZG2L_VBCTRL                   policy<{'arm64': '-'}>
 CONFIG_REGULATOR_SC2731                         policy<{'arm64': '-'}>
 CONFIG_REGULATOR_STM32_BOOSTER                  policy<{'arm64': '-'}>
@@ -3613,9 +3608,7 @@ CONFIG_RTC_DRV_XGENE                            policy<{'arm64': '-'}>
 CONFIG_RTD119X_WATCHDOG                         policy<{'arm64': '-'}>
 CONFIG_RTK_SYSTIMER                             policy<{'arm64': '-'}>
 CONFIG_RTSN                                     policy<{'arm64': '-'}>
-CONFIG_RUSTC_HAS_SUSPICIOUS_RUNTIME_SYMBOL_DEFINITIONS policy<{'arm64': 'y'}>
-CONFIG_RUSTC_LLVM_VERSION                       policy<{'arm64': '230101'}>
-CONFIG_RUSTC_VERSION                            policy<{'arm64': '109900'}>
+CONFIG_RUSTC_HAS_SUSPICIOUS_RUNTIME_SYMBOL_DEFINITIONS policy<{'arm64': '-'}>
 CONFIG_RUSTC_VERSION_TEXT                       policy<{'arm64': '-'}>
 CONFIG_RUST_BITMAP_HARDENED                     policy<{'arm64': '-'}>
 CONFIG_RUST_BUILD_ASSERT_ALLOW                  policy<{'arm64': '-'}>
@@ -4320,8 +4313,6 @@ CONFIG_STM32_OMM                                policy<{'arm64': '-'}>
 CONFIG_STM32_RPROC                              policy<{'arm64': '-'}>
 CONFIG_STM32_TIMER_CNT                          policy<{'arm64': '-'}>
 CONFIG_STM32_WATCHDOG                           policy<{'arm64': '-'}>
-CONFIG_STMMAC_ETH                               policy<{'arm64': 'm'}>
-CONFIG_STMMAC_PLATFORM                          policy<{'arm64': 'm'}>
 CONFIG_STUB_CLK_HI3660                          policy<{'arm64': '-'}>
 CONFIG_STUB_CLK_HI6220                          policy<{'arm64': '-'}>
 CONFIG_ST_THERMAL                               policy<{'arm64': '-'}>
