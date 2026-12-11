@@ -861,3 +861,6 @@ static gpr_driver_t apm_driver = {
 module_gpr_driver(apm_driver);
 MODULE_DESCRIPTION("Audio Process Manager");
 MODULE_LICENSE("GPL");
+
+/* Firmware requested by names built at runtime: AudioReach topologies, qcom/<driver_name>/<card name>-tplg.bin, see audioreach_tplg_init() */
+MODULE_FIRMWARE("qcom/*/*-tplg.bin");

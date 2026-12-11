@@ -1945,3 +1945,7 @@ module_platform_driver(ath10k_snoc_driver);
 MODULE_AUTHOR("Qualcomm");
 MODULE_LICENSE("Dual BSD/GPL");
 MODULE_DESCRIPTION("Driver support for Atheros WCN3990 SNOC devices");
+
+/* Firmware requested by names built at runtime: WCN3990, also in the variant directory a device tree firmware-name selects */
+MODULE_FIRMWARE("ath10k/WCN3990/hw1.0/*");
+MODULE_FIRMWARE("ath10k/WCN3990/hw1.0/*/firmware-5.bin");

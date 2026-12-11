@@ -439,3 +439,14 @@ static struct platform_driver qcom_iris_driver = {
 module_platform_driver(qcom_iris_driver);
 MODULE_DESCRIPTION("Qualcomm iris video driver");
 MODULE_LICENSE("GPL");
+
+/* Firmware requested by names built at runtime: the gen1 and gen2 firmware of each platform */
+MODULE_FIRMWARE("qcom/vpu/vpu20_p1_gen2_s6.mbn");
+MODULE_FIRMWARE("qcom/vpu/vpu20_p1.mbn");
+MODULE_FIRMWARE("qcom/vpu/vpu20_p4.mbn");
+MODULE_FIRMWARE("qcom/vpu/vpu30_p4.mbn");
+MODULE_FIRMWARE("qcom/vpu/vpu30_p4_s6.mbn");
+MODULE_FIRMWARE("qcom/vpu/vpu33_p4.mbn");
+MODULE_FIRMWARE("qcom/vpu/vpu35_p4.mbn");
+MODULE_FIRMWARE("qcom/vpu/vpu36_p4_s7.mbn");
+MODULE_FIRMWARE("qcom/vpu/vpu40_p2_s7.mbn");

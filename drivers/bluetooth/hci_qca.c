@@ -2912,3 +2912,8 @@ int __exit qca_deinit(void)
 
 	return hci_uart_unregister_proto(&qca_proto);
 }
+
+/* Firmware requested by names built at runtime: a device tree firmware-name is relative to qca/, e.g. QCA6698/hpnv21 or a board directory */
+MODULE_FIRMWARE("qca/*/*btfw*.tlv");
+MODULE_FIRMWARE("qca/*/*nv*");
+MODULE_FIRMWARE("qca/*/*/*nv*");

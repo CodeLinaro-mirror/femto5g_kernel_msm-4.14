@@ -1332,3 +1332,9 @@ MODULE_FIRMWARE(ATH11K_FW_DIR "/QCA6390/hw2.0/*");
 MODULE_FIRMWARE(ATH11K_FW_DIR "/QCN9074/hw1.0/*");
 MODULE_FIRMWARE(ATH11K_FW_DIR "/WCN6855/hw2.0/*");
 MODULE_FIRMWARE(ATH11K_FW_DIR "/WCN6855/hw2.1/*");
+
+/* Firmware requested by names built at runtime: the chips not declared above, and the nfa765 variant the board compatible selects */
+MODULE_FIRMWARE("ath11k/QCA2066/hw2.1/*");
+MODULE_FIRMWARE("ath11k/QCA6698AQ/hw2.1/*");
+MODULE_FIRMWARE("ath11k/WCN6855/hw2.0/nfa765/*");
+MODULE_FIRMWARE("ath11k/WCN6855/hw2.1/nfa765/*");

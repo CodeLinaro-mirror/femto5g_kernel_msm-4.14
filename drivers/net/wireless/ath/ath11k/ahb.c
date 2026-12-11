@@ -1525,3 +1525,9 @@ module_platform_driver(ath11k_ahb_driver);
 MODULE_SOFTDEP("pre: qrtr_smd");
 MODULE_DESCRIPTION("Driver support for Qualcomm Technologies 802.11ax WLAN AHB devices");
 MODULE_LICENSE("Dual BSD/GPL");
+
+/* Firmware requested by names built at runtime: the AHB chips */
+MODULE_FIRMWARE("ath11k/IPQ8074/hw2.0/*");
+MODULE_FIRMWARE("ath11k/IPQ6018/hw1.0/*");
+MODULE_FIRMWARE("ath11k/IPQ5018/hw1.0/*");
+MODULE_FIRMWARE("ath11k/WCN6750/hw1.0/*");

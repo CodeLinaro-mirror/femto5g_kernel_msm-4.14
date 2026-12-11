@@ -4841,3 +4841,27 @@ MODULE_AUTHOR("Marcel Holtmann <marcel@holtmann.org>");
 MODULE_DESCRIPTION("Generic Bluetooth USB driver ver " VERSION);
 MODULE_VERSION(VERSION);
 MODULE_LICENSE("GPL");
+
+/* Firmware requested by names built at runtime: the QCA rampatch and NVM files of the ROMs in qca_devices_table and qca_custom_btfws; the NVM also by board id and the _gf variant */
+MODULE_FIRMWARE("qca/rampatch_usb_00000100.bin");
+MODULE_FIRMWARE("qca/rampatch_usb_00000101.bin");
+MODULE_FIRMWARE("qca/rampatch_usb_00000200.bin");
+MODULE_FIRMWARE("qca/rampatch_usb_00000201.bin");
+MODULE_FIRMWARE("qca/rampatch_usb_00000300.bin");
+MODULE_FIRMWARE("qca/rampatch_usb_00000302.bin");
+MODULE_FIRMWARE("qca/rampatch_usb_00130100.bin");
+MODULE_FIRMWARE("qca/rampatch_usb_00130200.bin");
+MODULE_FIRMWARE("qca/rampatch_usb_00130201.bin");
+MODULE_FIRMWARE("qca/rampatch_usb_00190200.bin");
+MODULE_FIRMWARE("qca/nvm_usb_00000100*.bin");
+MODULE_FIRMWARE("qca/nvm_usb_00000101*.bin");
+MODULE_FIRMWARE("qca/nvm_usb_00000200*.bin");
+MODULE_FIRMWARE("qca/nvm_usb_00000201*.bin");
+MODULE_FIRMWARE("qca/nvm_usb_00000300*.bin");
+MODULE_FIRMWARE("qca/nvm_usb_00000302*.bin");
+MODULE_FIRMWARE("qca/nvm_usb_00130100*.bin");
+MODULE_FIRMWARE("qca/nvm_usb_00130200*.bin");
+MODULE_FIRMWARE("qca/nvm_usb_00130201*.bin");
+MODULE_FIRMWARE("qca/nvm_usb_00190200*.bin");
+MODULE_FIRMWARE("qca/QCA2066/rampatch_usb_00130201.bin");
+MODULE_FIRMWARE("qca/QCA2066/nvm_usb_00130201*.bin");

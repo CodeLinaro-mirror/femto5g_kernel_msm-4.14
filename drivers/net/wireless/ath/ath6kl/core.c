@@ -365,3 +365,8 @@ EXPORT_SYMBOL(ath6kl_core_destroy);
 MODULE_AUTHOR("Qualcomm Atheros");
 MODULE_DESCRIPTION("Core module for AR600x SDIO and USB devices.");
 MODULE_LICENSE("Dual BSD/GPL");
+
+/* Firmware requested by names built at runtime: the firmware API 2 and 3 images */
+MODULE_FIRMWARE("ath6k/AR6003/hw2.1.1/fw-*.bin");
+MODULE_FIRMWARE("ath6k/AR6004/hw1.2/fw-*.bin");
+MODULE_FIRMWARE("ath6k/AR6004/hw1.3/fw-*.bin");

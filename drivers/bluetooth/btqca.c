@@ -1046,3 +1046,26 @@ EXPORT_SYMBOL_GPL(qca_set_bdaddr);
 MODULE_AUTHOR("Ben Young Tae Kim <ytkim@qca.qualcomm.com>");
 MODULE_DESCRIPTION("Bluetooth support for Qualcomm Atheros family");
 MODULE_LICENSE("GPL");
+
+/* Firmware requested by names built at runtime: the rampatch and NVM files of each SoC type, versioned by ROM, variant and board id */
+MODULE_FIRMWARE("qca/rampatch_*.bin");
+MODULE_FIRMWARE("qca/nvm_*.bin");
+MODULE_FIRMWARE("qca/apbtfw*.tlv");
+MODULE_FIRMWARE("qca/apnv*.bin");
+MODULE_FIRMWARE("qca/cmbtfw*.tlv");
+MODULE_FIRMWARE("qca/cmnv*.bin");
+MODULE_FIRMWARE("qca/crbtfw*.tlv");
+MODULE_FIRMWARE("qca/crnv*.bin");
+MODULE_FIRMWARE("qca/hmtbtfw*.tlv");
+MODULE_FIRMWARE("qca/hmtnv*");
+MODULE_FIRMWARE("qca/hpbtfw*.tlv");
+MODULE_FIRMWARE("qca/hpnv*");
+MODULE_FIRMWARE("qca/htbtfw*.tlv");
+MODULE_FIRMWARE("qca/htnv*.bin");
+MODULE_FIRMWARE("qca/msbtfw*.mbn");
+MODULE_FIRMWARE("qca/msbtfw*.tlv");
+MODULE_FIRMWARE("qca/msnv*.bin");
+MODULE_FIRMWARE("qca/wcnhpbtfw*.tlv");
+MODULE_FIRMWARE("qca/wcnhpnv*");
+MODULE_FIRMWARE("qca/wcnhmtbtfw*.tlv");
+MODULE_FIRMWARE("qca/wcnhmtnv*");

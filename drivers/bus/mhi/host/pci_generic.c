@@ -1735,3 +1735,20 @@ module_pci_driver(mhi_pci_driver);
 MODULE_AUTHOR("Loic Poulain <loic.poulain@linaro.org>");
 MODULE_DESCRIPTION("Modem Host Interface (MHI) PCI controller driver");
 MODULE_LICENSE("GPL");
+
+/* Firmware requested by names built at runtime: the firmware and EDL images of the modems */
+MODULE_FIRMWARE("qcom/prog_firehose_sdx24.mbn");
+MODULE_FIRMWARE("qcom/prog_firehose_sdx6x.elf");
+MODULE_FIRMWARE("qcom/qdu100/xbl_s.melf");
+MODULE_FIRMWARE("qcom/sdx24m/foxconn/prog_firehose_sdx24.mbn");
+MODULE_FIRMWARE("qcom/sdx35/foxconn/xbl_s_devprg_ns.melf");
+MODULE_FIRMWARE("qcom/sdx55m/edl.mbn");
+MODULE_FIRMWARE("qcom/sdx55m/foxconn/prog_firehose_sdx55.mbn");
+MODULE_FIRMWARE("qcom/sdx55m/sbl1.mbn");
+MODULE_FIRMWARE("qcom/sdx61/foxconn/prog_firehose_lite.elf");
+MODULE_FIRMWARE("qcom/sdx65m/edl.mbn");
+MODULE_FIRMWARE("qcom/sdx65m/foxconn/prog_firehose_lite.elf");
+MODULE_FIRMWARE("qcom/sdx65m/xbl.elf");
+MODULE_FIRMWARE("qcom/sdx72m/foxconn/edl.mbn");
+MODULE_FIRMWARE("qcom/sdx75m/edl.mbn");
+MODULE_FIRMWARE("qcom/sdx75m/xbl.elf");
