@@ -235,6 +235,24 @@ parts:
       rm -rf core-initrd
       git checkout core-initrd
       cd core-initrd
+      ## Mend ubuntu-core-initramfs before building the deb
+      # Disable deb test runs, we don't modify code, just trying to build kernel snap fast
+      sed -i \
+          -e 's/dpkg-buildpackage \(.*\)/dpkg-buildpackage \1 -us -uc/g' \
+          -e 's/dch -v "$next_ver" \(.*\)/dch -b -v "$next_ver" "Update to snapd version $SNAPD_VERSION"/g' \
+          build-source-pkgs.sh
+      # Firmware is no code which dlopen()s libraries, and not every firmware
+      # ELF parses: dlopen-notes fails on qcom/qcs6490/qupv3fw.elf, and with it
+      # the initrd build. Do not look for dlopen notes under lib/firmware/.
+      for f in */bin/ubuntu-core-initramfs; do
+        grep -q "^def verify_missing_dlopen" "${f}" || continue
+        sed -i '/^def verify_missing_dlopen/,/^def /s|^\(\s*\)path = os.path.join(dirpath, f)$|&\n\1if "/lib/firmware/" in path:\n\1    continue|' "${f}"
+        grep -q '"/lib/firmware/" in path' "${f}" || { echo "cannot patch ${f}"; exit 1; }
+      done
+      # initrd should ever only use firmware that comes from kernel snap, not from the host installation
+      # it also avoids installing a gazillion of initrd irrelevant firmware packages
+      sed -i -E 's/linux-firmware/wireless-regdb/g' 2*.*/debian/control
+      ## end of mending
       export DEB_BUILD_OPTIONS=nocheck
       export DEBEMAIL="ubuntu@ubuntu.com"
       export DEBFULLNAME="Ubuntu"
