@@ -208,6 +208,23 @@ parts:
         touch "${CRAFT_PART_INSTALL}/firmware/renesas_usb_fw.mem"
       fi
 
+  # Firmware of the AP6256 of the RUBIK Pi 3, a BCM43456 Wi-Fi on SDIO and a
+  # BCM4345C5 Bluetooth on UART, which linux-firmware does not carry. Thundercomm
+  # ships them in its rubikpi3-firmware package, under the bcmdhd driver names.
+  # Installed under the board specific names brcmfmac and btbcm ask for first, so
+  # no other board with the same chip takes them.
+  rubikpi3-firmware:
+    plugin: nil
+    source: https://github.com/rubikpi-ai/rubikpi3-firmware.git
+    source-type: git
+    source-commit: "040261c20ef198bae98eecaba4eb70c614f02984"
+    override-build: |
+      fw="${CRAFT_PART_INSTALL}/firmware/brcm"
+      board="thundercomm,rubikpi3"
+      install -D -m644 lib/firmware/fw_bcm43456c5_ag.bin "${fw}/brcmfmac43456-sdio.${board}.bin"
+      install -D -m644 lib/firmware/nvram.txt "${fw}/brcmfmac43456-sdio.${board}.txt"
+      install -D -m644 lib/firmware/brcm/BCM4345C5.hcd "${fw}/BCM4345C5.${board}.hcd"
+
 build-packages:
   - bison
   - ccache
