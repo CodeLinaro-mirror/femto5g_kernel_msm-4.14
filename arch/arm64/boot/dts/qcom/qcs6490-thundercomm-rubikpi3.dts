@@ -234,8 +234,7 @@
 		gpio = <&tlmm 125 GPIO_ACTIVE_HIGH>;
 		enable-active-high;
 
-		pinctrl-0 = <&wifi_reset_active>,
-			    <&wifi_host_wake>,
+		pinctrl-0 = <&wifi_host_wake>,
 			    <&wifi_power_on>;
 		pinctrl-names = "default";
 
@@ -307,6 +306,22 @@
 			reg = <0x0 0xd0600000 0x0 0x100000>;
 			no-map;
 		};
+	};
+
+	sdio_pwrseq: sdio-pwrseq {
+		compatible = "mmc-pwrseq-simple";
+
+		/*
+		 * WL_REG_ON of the AP6256: its Wi-Fi only answers on SDIO
+		 * after a rising edge once vreg_wifi_1v8 is up, a level held
+		 * from boot is not enough.
+		 */
+		reset-gpios = <&tlmm 16 GPIO_ACTIVE_LOW>;
+		post-power-on-delay-ms = <100>;
+		power-off-delay-us = <500000>;
+
+		pinctrl-0 = <&wifi_reg_on>;
+		pinctrl-names = "default";
 	};
 
 	thermal-zones {
@@ -999,6 +1014,7 @@
 &sdhc_2 {
 	vmmc-supply = <&vreg_l9c_2p96>;
 	vqmmc-supply = <&vreg_l6c_2p96>;
+	mmc-pwrseq = <&sdio_pwrseq>;
 
 	non-removable;
 	keep-power-in-suspend;
@@ -1244,11 +1260,10 @@
 		bias-disable;
 	};
 
-	wifi_reset_active: wifi-reset-active-state {
+	wifi_reg_on: wifi-reg-on-state {
 		pins = "gpio16";
 		function = "gpio";
 		drive-strength = <8>;
-		output-high;
 		bias-disable;
 	};
 
