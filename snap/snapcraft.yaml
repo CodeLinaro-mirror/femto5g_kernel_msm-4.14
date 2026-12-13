@@ -88,6 +88,18 @@ parts:
     prime:
       - firmware
 
+  kernel-trim-tool:
+    plugin: dump
+    source: https://git.launchpad.net/~ondrak/canonical-kernel-snaps
+    source-branch: main
+    source-depth: 1
+    source-type: git
+    stage:
+      - trim-firmware
+      - prune-kernel-*
+    prime:
+      - -*
+
 build-packages:
   - bison
   - ccache
