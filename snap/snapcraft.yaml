@@ -225,6 +225,18 @@ parts:
       install -D -m644 lib/firmware/nvram.txt "${fw}/brcmfmac43456-sdio.${board}.txt"
       install -D -m644 lib/firmware/brcm/BCM4345C5.hcd "${fw}/BCM4345C5.${board}.hcd"
 
+  kernel-trim-tool:
+    plugin: dump
+    source: https://git.launchpad.net/~ondrak/canonical-kernel-snaps
+    source-branch: main
+    source-depth: 1
+    source-type: git
+    stage:
+      - trim-firmware
+      - prune-kernel-*
+    prime:
+      - -*
+
 build-packages:
   - bison
   - ccache
