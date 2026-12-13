@@ -44,6 +44,8 @@ parts:
   # Provide the kernel, its modules and the device trees, which go into
   # kernel.efi and dtbs/dtbs-<soc>.img.
   kernel:
+    after:
+      - kernel-trim-tool
     plugin: kernel
     kernel-ubuntu-kconfigflavour: qcom
     build-environment:
@@ -52,6 +54,11 @@ parts:
     override-build: |
       craftctl default
       craftctl set version=$(git --git-dir=${CRAFT_PROJECT_DIR}/.git describe --tags | sed -e 's/^Ubuntu-qcom-//' -e 's/-snap$//' | cut -c 1-32)
+    override-stage: |
+      # keep only the device trees and overlays the dtbs/dtbs-<soc>.img carry,
+      # which the firmware is also trimmed against
+      "${CRAFT_STAGE}/prune-kernel-dtbs" "${CRAFT_PART_INSTALL}/dtbs" "${CRAFT_PROJECT_DIR}"/snap/local/dtbs/dtbs-*.its
+      craftctl default
     prime:
       - -vmlinuz*
       - -dtbs
