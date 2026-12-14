@@ -1286,8 +1286,11 @@ CONFIG_DRM_AMD_DC_FP                            policy<{'arm64': '-'}>
 CONFIG_DRM_AMD_DC_SI                            policy<{'arm64': '-'}>
 CONFIG_DRM_AMD_ISP                              policy<{'arm64': '-'}>
 CONFIG_DRM_AMD_SECURE_DISPLAY                   policy<{'arm64': '-'}>
+CONFIG_DRM_AST                                  policy<{'arm64': 'n'}>
+CONFIG_DRM_BOCHS                                policy<{'arm64': 'n'}>
 CONFIG_DRM_BUDDY                                policy<{'arm64': '-'}>
 CONFIG_DRM_CDNS_MHDP8546_J721E                  policy<{'arm64': '-'}>
+CONFIG_DRM_CIRRUS_QEMU                          policy<{'arm64': 'n'}>
 CONFIG_DRM_CROS_EC_ANX7688                      policy<{'arm64': '-'}>
 CONFIG_DRM_DISPLAY_DP_TUNNEL                    policy<{'arm64': '-'}>
 CONFIG_DRM_DW_DP                                policy<{'arm64': '-'}>
@@ -1305,6 +1308,7 @@ CONFIG_DRM_ETNAVIV                              policy<{'arm64': 'n'}>
 CONFIG_DRM_ETNAVIV_THERMAL                      policy<{'arm64': '-'}>
 CONFIG_DRM_FSL_LDB                              policy<{'arm64': '-'}>
 CONFIG_DRM_GPUSVM                               policy<{'arm64': '-'}>
+CONFIG_DRM_GUD                                  policy<{'arm64': 'n'}>
 CONFIG_DRM_HISI_KIRIN                           policy<{'arm64': 'n'}>
 CONFIG_DRM_HYPERV                               policy<{'arm64': '-'}>
 CONFIG_DRM_IMX8MP_DW_HDMI_BRIDGE                policy<{'arm64': '-'}>
@@ -1348,6 +1352,7 @@ CONFIG_DRM_PANEL_FOCALTECH_OTA7290B             policy<{'arm64': 'n'}>
 CONFIG_DRM_PANIC_SCREEN_QR_CODE                 policy<{'arm64': '-'}>
 CONFIG_DRM_PL111                                policy<{'arm64': 'n'}>
 CONFIG_DRM_PRIVACY_SCREEN                       policy<{'arm64': '-'}>
+CONFIG_DRM_QXL                                  policy<{'arm64': 'n'}>
 CONFIG_DRM_RADEON                               policy<{'arm64': 'n'}>
 CONFIG_DRM_RADEON_USERPTR                       policy<{'arm64': '-'}>
 CONFIG_DRM_RCAR_CMM                             policy<{'arm64': '-'}>
@@ -1382,8 +1387,12 @@ CONFIG_DRM_TEGRA                                policy<{'arm64': '-'}>
 CONFIG_DRM_TEGRA_DEBUG                          policy<{'arm64': '-'}>
 CONFIG_DRM_TEGRA_STAGING                        policy<{'arm64': '-'}>
 CONFIG_DRM_TIDSS                                policy<{'arm64': 'n'}>
+CONFIG_DRM_TTM                                  policy<{'arm64': '-'}>
+CONFIG_DRM_TTM_HELPER                           policy<{'arm64': '-'}>
 CONFIG_DRM_TYR                                  policy<{'arm64': '-'}>
+CONFIG_DRM_UDL                                  policy<{'arm64': 'n'}>
 CONFIG_DRM_VKMS                                 policy<{'arm64': 'n'}>
+CONFIG_DRM_VMWGFX                               policy<{'arm64': 'n'}>
 CONFIG_DRM_XE                                   policy<{'arm64': 'n'}>
 CONFIG_DRM_XE_DEBUG                             policy<{'arm64': '-'}>
 CONFIG_DRM_XE_DEBUG_MEM                         policy<{'arm64': '-'}>
@@ -2207,6 +2216,7 @@ CONFIG_MACVLAN                                  policy<{'arm64': 'y'}>
 CONFIG_MACVTAP                                  policy<{'arm64': 'y'}>
 CONFIG_MANA_INFINIBAND                          policy<{'arm64': '-'}>
 CONFIG_MANTIS_CORE                              policy<{'arm64': 'n'}>
+CONFIG_MAPPING_DIRTY_HELPERS                    policy<{'arm64': '-'}>
 CONFIG_MARVELL_CN10K_DDR_PMU                    policy<{'arm64': '-'}>
 CONFIG_MARVELL_CN10K_DPI                        policy<{'arm64': '-'}>
 CONFIG_MARVELL_CN10K_TAD_PMU                    policy<{'arm64': '-'}>
