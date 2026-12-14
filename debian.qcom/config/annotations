@@ -243,6 +243,9 @@ CONFIG_TOUCHSCREEN_APPLE_Z2                     note<'TODO: update note'>
 CONFIG_TRUSTED_KEYS_TEE                         policy<{'arm64': 'y'}>
 CONFIG_TRUSTED_KEYS_TEE                         note<'trusted keys sealed by OP-TEE, available with TEE built in'>
 
+CONFIG_VIDEO_VIMC                               policy<{'arm64': 'n'}>
+CONFIG_VIDEO_VIMC                               note<'Ubuntu Core qcom: unavailable with the test, simulation and kheaders modules disabled'>
+
 CONFIG_ZRAM                                     policy<{'arm64': 'y'}>
 CONFIG_ZRAM                                     note<'Ubuntu Core: zram swap from early boot'>
 
@@ -1218,6 +1221,7 @@ CONFIG_DRM_TEGRA_DEBUG                          policy<{'arm64': '-'}>
 CONFIG_DRM_TEGRA_STAGING                        policy<{'arm64': '-'}>
 CONFIG_DRM_TIDSS                                policy<{'arm64': 'n'}>
 CONFIG_DRM_TYR                                  policy<{'arm64': '-'}>
+CONFIG_DRM_VKMS                                 policy<{'arm64': 'n'}>
 CONFIG_DRM_XE                                   policy<{'arm64': 'n'}>
 CONFIG_DRM_XE_DEBUG                             policy<{'arm64': '-'}>
 CONFIG_DRM_XE_DEBUG_MEM                         policy<{'arm64': '-'}>
@@ -1464,6 +1468,7 @@ CONFIG_EDAC_VERSALNET                           policy<{'arm64': '-'}>
 CONFIG_EDAC_ZYNQMP                              policy<{'arm64': '-'}>
 CONFIG_EEPROM_93CX6                             policy<{'arm64': 'y'}>
 CONFIG_EFI_SBAT_FILE                            policy<{'arm64': '-'}>
+CONFIG_EFI_TEST                                 policy<{'arm64': 'n'}>
 CONFIG_EINT_MTK                                 policy<{'arm64': '-'}>
 CONFIG_EMAC_ROCKCHIP                            policy<{'arm64': '-'}>
 CONFIG_ENA_ETHERNET                             policy<{'arm64': 'n'}>
@@ -1721,6 +1726,7 @@ CONFIG_IDPF                                     policy<{'arm64': 'n'}>
 CONFIG_IDPF_SINGLEQ                             policy<{'arm64': '-'}>
 CONFIG_IIO_STM32_LPTIMER_TRIGGER                policy<{'arm64': '-'}>
 CONFIG_IIO_STM32_TIMER_TRIGGER                  policy<{'arm64': '-'}>
+CONFIG_IKHEADERS                                policy<{'arm64': 'n'}>
 CONFIG_IMX2_WDT                                 policy<{'arm64': '-'}>
 CONFIG_IMX7D_ADC                                policy<{'arm64': '-'}>
 CONFIG_IMX7ULP_WDT                              policy<{'arm64': '-'}>
@@ -1822,6 +1828,7 @@ CONFIG_INTERCONNECT_QCOM_SM8550                 policy<{'arm64': 'y'}>
 CONFIG_INTERCONNECT_QCOM_SM8650                 policy<{'arm64': 'y'}>
 CONFIG_INTERCONNECT_QCOM_X1E80100               policy<{'arm64': 'y'}>
 CONFIG_IONIC                                    policy<{'arm64': 'n'}>
+CONFIG_IO_URING_MOCK_FILE                       policy<{'arm64': 'n'}>
 CONFIG_IP6_NF_FILTER                            policy<{'arm64': 'm', 'arm64-qcom-rt': '-'}>
 CONFIG_IP6_NF_IPTABLES_LEGACY                   policy<{'arm64': 'm', 'arm64-qcom-rt': '-'}>
 CONFIG_IP6_NF_MANGLE                            policy<{'arm64': 'm', 'arm64-qcom-rt': '-'}>
@@ -1921,6 +1928,7 @@ CONFIG_LOOPBACK_TARGET                          policy<{'arm64': '-'}>
 CONFIG_LSM_MMAP_MIN_ADDR                        policy<{'arm64': '32768'}>
 CONFIG_LS_EXTIRQ                                policy<{'arm64': '-'}>
 CONFIG_LS_SCFG_MSI                              policy<{'arm64': '-'}>
+CONFIG_MAC80211_HWSIM                           policy<{'arm64': 'n'}>
 CONFIG_MACVLAN                                  policy<{'arm64': 'y'}>
 CONFIG_MACVTAP                                  policy<{'arm64': 'y'}>
 CONFIG_MANA_INFINIBAND                          policy<{'arm64': '-'}>
@@ -2173,6 +2181,7 @@ CONFIG_MXS_DMA                                  policy<{'arm64': '-'}>
 CONFIG_MYRI10GE                                 policy<{'arm64': 'n'}>
 CONFIG_NDC_DIS_DYNAMIC_CACHING                  policy<{'arm64': '-'}>
 CONFIG_NEED_KVM_DIRTY_RING_WITH_BITMAP          policy<{'arm64': 'y', 'arm64-qcom-rt': '-'}>
+CONFIG_NETDEVSIM                                policy<{'arm64': 'n'}>
 CONFIG_NETFILTER_XTABLES_LEGACY                 policy<{'arm64': 'y', 'arm64-qcom-rt': '-'}>
 CONFIG_NETFILTER_XT_TARGET_NOTRACK              policy<{'arm64': 'm', 'arm64-qcom-rt': '-'}>
 CONFIG_NETFILTER_XT_TARGET_TRACE                policy<{'arm64': 'm', 'arm64-qcom-rt': '-'}>
@@ -2182,6 +2191,7 @@ CONFIG_NET_AIROHA                               policy<{'arm64': '-'}>
 CONFIG_NET_AIROHA_FLOW_STATS                    policy<{'arm64': '-'}>
 CONFIG_NET_AIROHA_NPU                           policy<{'arm64': '-'}>
 CONFIG_NET_SCH_BPF                              policy<{'arm64': '-'}>
+CONFIG_NET_SHAPER                               policy<{'arm64': '-'}>
 CONFIG_NET_VENDOR_ACTIONS                       policy<{'arm64': '-'}>
 CONFIG_NET_VENDOR_AIROHA                        policy<{'arm64': '-'}>
 CONFIG_NET_VENDOR_ALLWINNER                     policy<{'arm64': '-'}>
@@ -2634,6 +2644,7 @@ CONFIG_PINCTRL_TMPV7700                         policy<{'arm64': '-'}>
 CONFIG_PINCTRL_VISCONTI                         policy<{'arm64': '-'}>
 CONFIG_PINCTRL_X1E80100                         policy<{'arm64': 'y'}>
 CONFIG_PINCTRL_ZYNQMP                           policy<{'arm64': '-'}>
+CONFIG_PKCS7_TEST_KEY                           policy<{'arm64': 'n'}>
 CONFIG_PLATFORM_SI4713                          policy<{'arm64': '-'}>
 CONFIG_PM_AUTOSLEEP                             policy<{'arm64': 'y'}>
 CONFIG_PM_WAKELOCKS_LIMIT                       policy<{'arm64': '0'}>
@@ -2653,6 +2664,7 @@ CONFIG_PRESTERA_PCI                             policy<{'arm64': '-'}>
 CONFIG_PROBE_EVENTS_BTF_ARGS                    policy<{'arm64': '-'}>
 CONFIG_PRU_REMOTEPROC                           policy<{'arm64': '-'}>
 CONFIG_PTDUMP_STAGE2_DEBUGFS                    policy<{'arm64': 'n', 'arm64-qcom-rt': '-'}>
+CONFIG_PTP_1588_CLOCK_MOCK                      policy<{'arm64': 'n'}>
 CONFIG_PTP_QCOM_CLOCK_TSC                       policy<{'arm64': '-'}>
 CONFIG_PWC_RZV2M                                policy<{'arm64': '-'}>
 CONFIG_PWM_AIROHA                               policy<{'arm64': '-'}>
@@ -3703,9 +3715,11 @@ CONFIG_TEGRA_MC                                 policy<{'arm64': '-'}>
 CONFIG_TEGRA_SOCTHERM                           policy<{'arm64': '-'}>
 CONFIG_TEGRA_TIMER                              policy<{'arm64': '-'}>
 CONFIG_TEGRA_WATCHDOG                           policy<{'arm64': '-'}>
+CONFIG_TEST_BPF                                 policy<{'arm64': 'n'}>
 CONFIG_TEST_HMM                                 policy<{'arm64': 'n', 'arm64-qcom-rt': '-'}>
 CONFIG_TEST_OBJAGG                              policy<{'arm64': '-'}>
 CONFIG_TEST_PARMAN                              policy<{'arm64': '-'}>
+CONFIG_TEST_POWER                               policy<{'arm64': 'n'}>
 CONFIG_THERMAL_EMERGENCY_POWEROFF_DELAY_MS      policy<{'arm64': '10000'}>
 CONFIG_THP_SWAP                                 policy<{'arm64': 'y', 'arm64-qcom-rt': '-'}>
 CONFIG_THUNDERX2_PMU                            policy<{'arm64': '-'}>
@@ -4037,10 +4051,19 @@ CONFIG_VIDEO_TW5864                             policy<{'arm64': 'n'}>
 CONFIG_VIDEO_TW68                               policy<{'arm64': 'n'}>
 CONFIG_VIDEO_TW686X                             policy<{'arm64': 'n'}>
 CONFIG_VIDEO_USBTV                              policy<{'arm64': 'n'}>
+CONFIG_VIDEO_V4L2_TPG                           policy<{'arm64': '-'}>
+CONFIG_VIDEO_VICODEC                            policy<{'arm64': 'n'}>
+CONFIG_VIDEO_VIM2M                              policy<{'arm64': 'n'}>
+CONFIG_VIDEO_VISL                               policy<{'arm64': 'n'}>
+CONFIG_VIDEO_VIVID                              policy<{'arm64': 'n'}>
+CONFIG_VIDEO_VIVID_CEC                          policy<{'arm64': '-'}>
+CONFIG_VIDEO_VIVID_MAX_DEVS                     policy<{'arm64': '-'}>
+CONFIG_VIDEO_VIVID_OSD                          policy<{'arm64': '-'}>
 CONFIG_VIDEO_WAVE_VPU                           policy<{'arm64': '-'}>
 CONFIG_VIRTIO_VSOCKETS_COMMON                   policy<{'arm64': 'y'}>
 CONFIG_VIRT_XFER_TO_GUEST_WORK                  policy<{'arm64': 'y', 'arm64-qcom-rt': '-'}>
 CONFIG_VISCONTI_WATCHDOG                        policy<{'arm64': '-'}>
+CONFIG_VISL_DEBUGFS                             policy<{'arm64': '-'}>
 CONFIG_VMAP_PFN                                 policy<{'arm64': '-'}>
 CONFIG_VME_FAKE                                 policy<{'arm64': 'n'}>
 CONFIG_VME_TSI148                               policy<{'arm64': 'n'}>
@@ -4059,6 +4082,7 @@ CONFIG_XILINX_AMS                               policy<{'arm64': '-'}>
 CONFIG_XLNX_EVENT_MANAGER                       policy<{'arm64': '-'}>
 CONFIG_XLNX_R5_REMOTEPROC                       policy<{'arm64': '-'}>
 CONFIG_XOR_BLOCKS                               policy<{'arm64': 'm', 'arm64-qcom': 'y'}>
+CONFIG_XZ_DEC_TEST                              policy<{'arm64': 'n'}>
 CONFIG_ZYNQMP_FIRMWARE                          policy<{'arm64': '-'}>
 CONFIG_ZYNQMP_FIRMWARE_DEBUG                    policy<{'arm64': '-'}>
 CONFIG_ZYNQMP_IPI_MBOX                          policy<{'arm64': '-'}>
