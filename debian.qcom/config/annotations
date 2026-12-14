@@ -141,6 +141,12 @@ CONFIG_OPTEE                                    note<'Ubuntu Core mini: the init
 CONFIG_PREEMPT_DYNAMIC                          policy<{'arm64': 'y', 'arm64-qcom-rt': 'n'}>
 CONFIG_PREEMPT_DYNAMIC                          note<'TODO: update note'>
 
+CONFIG_QCOM_PAS                                 policy<{'arm64': 'y'}>
+CONFIG_QCOM_PAS                                 note<'generic Qualcomm PAS layer, selected by the built in QCOM_SCM'>
+
+CONFIG_QCOM_PAS_TEE                             policy<{'arm64': 'y'}>
+CONFIG_QCOM_PAS_TEE                             note<'Ubuntu Core: OP-TEE PAS backend of boards booting TF-A and OP-TEE in place of QTEE; built in, so it binds the early PAS TA as OP-TEE enumerates it, before iris, which does not defer on PAS'>
+
 CONFIG_RCU_LAZY                                 policy<{'arm64': 'y', 'arm64-qcom-rt': '-'}>
 CONFIG_RCU_LAZY                                 note<'TODO: update note'>
 
