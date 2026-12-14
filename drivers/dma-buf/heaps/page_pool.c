@@ -260,8 +260,8 @@ static unsigned long dmabuf_page_pool_shrink_scan(struct shrinker *shrinker,
 struct shrinker pool_shrinker = {
 	.count_objects = dmabuf_page_pool_shrink_count,
 	.scan_objects = dmabuf_page_pool_shrink_scan,
-	.seeks = DEFAULT_SEEKS,
-	.batch = 0,
+	.seeks = 1,
+	.batch = 16,
 };
 
 static int dmabuf_page_pool_init_shrinker(void)
