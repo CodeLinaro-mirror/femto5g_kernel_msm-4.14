@@ -247,9 +247,14 @@ static unsigned long dmabuf_page_pool_shrink_count(struct shrinker *shrinker,
 static unsigned long dmabuf_page_pool_shrink_scan(struct shrinker *shrinker,
 						  struct shrink_control *sc)
 {
+	unsigned long freed;
+
 	if (sc->nr_to_scan == 0)
 		return 0;
-	return dmabuf_page_pool_shrink(sc->gfp_mask, sc->nr_to_scan);
+
+	freed = dmabuf_page_pool_shrink(sc->gfp_mask, sc->nr_to_scan);
+	sc->nr_scanned = freed;
+	return freed ?: SHRINK_STOP;
 }
 
 struct shrinker pool_shrinker = {
