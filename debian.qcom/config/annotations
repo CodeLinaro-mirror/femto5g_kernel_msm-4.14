@@ -284,6 +284,7 @@ CONFIG_ADFS_FS_RW                               policy<{'arm64': '-'}>
 CONFIG_ADIS16203                                policy<{'arm64': 'n'}>
 CONFIG_ADI_AXI_ADC                              policy<{'arm64': '-'}>
 CONFIG_ADI_AXI_DAC                              policy<{'arm64': '-'}>
+CONFIG_ADM8211                                  policy<{'arm64': 'n'}>
 CONFIG_ADT7316                                  policy<{'arm64': 'n'}>
 CONFIG_ADT7316_I2C                              policy<{'arm64': '-'}>
 CONFIG_ADT7316_SPI                              policy<{'arm64': '-'}>
@@ -481,6 +482,7 @@ CONFIG_ASYNC_MEMCPY                             policy<{'arm64': 'm', 'arm64-qco
 CONFIG_ASYNC_PQ                                 policy<{'arm64': 'm', 'arm64-qcom': 'y'}>
 CONFIG_ASYNC_RAID6_RECOV                        policy<{'arm64': 'm', 'arm64-qcom': 'y'}>
 CONFIG_ASYNC_XOR                                policy<{'arm64': 'm', 'arm64-qcom': 'y'}>
+CONFIG_AT76C50X_USB                             policy<{'arm64': 'n'}>
 CONFIG_ATALK                                    policy<{'arm64': 'n'}>
 CONFIG_ATH10K_DEBUG                             policy<{'arm64': 'y'}>
 CONFIG_ATH10K_DFS_CERTIFIED                     policy<{'arm64': 'n'}>
@@ -488,8 +490,16 @@ CONFIG_ATH11K_CFR                               policy<{'arm64': 'y'}>
 CONFIG_ATH11K_COREDUMP                          policy<{'arm64': '-'}>
 CONFIG_ATH11K_DEBUG                             policy<{'arm64': 'y'}>
 CONFIG_ATH12K_COREDUMP                          policy<{'arm64': 'y'}>
-CONFIG_ATH5K_TEST_CHANNELS                      policy<{'arm64': 'n'}>
-CONFIG_ATH6KL_REGDOMAIN                         policy<{'arm64': 'n'}>
+CONFIG_ATH5K                                    policy<{'arm64': 'n'}>
+CONFIG_ATH5K_DEBUG                              policy<{'arm64': '-'}>
+CONFIG_ATH5K_TEST_CHANNELS                      policy<{'arm64': '-'}>
+CONFIG_ATH5K_TRACER                             policy<{'arm64': '-'}>
+CONFIG_ATH6KL                                   policy<{'arm64': 'n'}>
+CONFIG_ATH6KL_DEBUG                             policy<{'arm64': '-'}>
+CONFIG_ATH6KL_REGDOMAIN                         policy<{'arm64': '-'}>
+CONFIG_ATH6KL_SDIO                              policy<{'arm64': '-'}>
+CONFIG_ATH6KL_TRACING                           policy<{'arm64': '-'}>
+CONFIG_ATH6KL_USB                               policy<{'arm64': '-'}>
 CONFIG_ATH9K_DFS_CERTIFIED                      policy<{'arm64': 'n'}>
 CONFIG_ATH9K_TX99                               policy<{'arm64': 'n'}>
 CONFIG_ATH_REG_DYNAMIC_USER_CERT_TESTING        policy<{'arm64': 'n'}>
@@ -529,6 +539,35 @@ CONFIG_AX25_DAMA_SLAVE                          policy<{'arm64': '-'}>
 CONFIG_AX88179B                                 policy<{'arm64': '-'}>
 CONFIG_AX88796B_RUST_PHY                        policy<{'arm64': '-'}>
 CONFIG_AXI_DMAC                                 policy<{'arm64': '-'}>
+CONFIG_B43                                      policy<{'arm64': 'n'}>
+CONFIG_B43LEGACY                                policy<{'arm64': 'n'}>
+CONFIG_B43LEGACY_DEBUG                          policy<{'arm64': '-'}>
+CONFIG_B43LEGACY_DMA                            policy<{'arm64': '-'}>
+CONFIG_B43LEGACY_DMA_AND_PIO_MODE               policy<{'arm64': '-'}>
+CONFIG_B43LEGACY_DMA_MODE                       policy<{'arm64': '-'}>
+CONFIG_B43LEGACY_HWRNG                          policy<{'arm64': '-'}>
+CONFIG_B43LEGACY_LEDS                           policy<{'arm64': '-'}>
+CONFIG_B43LEGACY_PCICORE_AUTOSELECT             policy<{'arm64': '-'}>
+CONFIG_B43LEGACY_PCI_AUTOSELECT                 policy<{'arm64': '-'}>
+CONFIG_B43LEGACY_PIO                            policy<{'arm64': '-'}>
+CONFIG_B43LEGACY_PIO_MODE                       policy<{'arm64': '-'}>
+CONFIG_B43_BCMA                                 policy<{'arm64': '-'}>
+CONFIG_B43_BCMA_PIO                             policy<{'arm64': '-'}>
+CONFIG_B43_BUSES_BCMA                           policy<{'arm64': '-'}>
+CONFIG_B43_BUSES_BCMA_AND_SSB                   policy<{'arm64': '-'}>
+CONFIG_B43_BUSES_SSB                            policy<{'arm64': '-'}>
+CONFIG_B43_DEBUG                                policy<{'arm64': '-'}>
+CONFIG_B43_HWRNG                                policy<{'arm64': '-'}>
+CONFIG_B43_LEDS                                 policy<{'arm64': '-'}>
+CONFIG_B43_PCICORE_AUTOSELECT                   policy<{'arm64': '-'}>
+CONFIG_B43_PCI_AUTOSELECT                       policy<{'arm64': '-'}>
+CONFIG_B43_PHY_G                                policy<{'arm64': '-'}>
+CONFIG_B43_PHY_HT                               policy<{'arm64': '-'}>
+CONFIG_B43_PHY_LP                               policy<{'arm64': '-'}>
+CONFIG_B43_PHY_N                                policy<{'arm64': '-'}>
+CONFIG_B43_PIO                                  policy<{'arm64': '-'}>
+CONFIG_B43_SDIO                                 policy<{'arm64': '-'}>
+CONFIG_B43_SSB                                  policy<{'arm64': '-'}>
 CONFIG_BACKLIGHT_APPLE_DWI                      policy<{'arm64': '-'}>
 CONFIG_BACKLIGHT_QCOM_WLED                      policy<{'arm64': 'y'}>
 CONFIG_BATTERY_OLPC                             policy<{'arm64': '-'}>
@@ -536,6 +575,7 @@ CONFIG_BATTERY_SURFACE                          policy<{'arm64': '-'}>
 CONFIG_BAYCOM_PAR                               policy<{'arm64': '-'}>
 CONFIG_BAYCOM_SER_FDX                           policy<{'arm64': '-'}>
 CONFIG_BAYCOM_SER_HDX                           policy<{'arm64': '-'}>
+CONFIG_BCMA_BLOCKIO                             policy<{'arm64': '-'}>
 CONFIG_BCMDHD                                   policy<{'arm64': '-'}>
 CONFIG_BCMDHD_FW_PATH                           policy<{'arm64': '-'}>
 CONFIG_BCMDHD_NVRAM_PATH                        policy<{'arm64': '-'}>
@@ -587,6 +627,11 @@ CONFIG_CAN_BXCAN                                policy<{'arm64': '-'}>
 CONFIG_CAN_RCAR                                 policy<{'arm64': '-'}>
 CONFIG_CAN_RCAR_CANFD                           policy<{'arm64': '-'}>
 CONFIG_CAN_ROCKCHIP_CANFD                       policy<{'arm64': '-'}>
+CONFIG_CARL9170                                 policy<{'arm64': 'n'}>
+CONFIG_CARL9170_DEBUGFS                         policy<{'arm64': '-'}>
+CONFIG_CARL9170_HWRNG                           policy<{'arm64': '-'}>
+CONFIG_CARL9170_LEDS                            policy<{'arm64': '-'}>
+CONFIG_CARL9170_WPC                             policy<{'arm64': '-'}>
 CONFIG_CAVIUM_CPT                               policy<{'arm64': '-'}>
 CONFIG_CAVIUM_PTP                               policy<{'arm64': 'n'}>
 CONFIG_CEC_GPIO                                 policy<{'arm64': 'm', 'arm64-qcom-rt': 'n'}>
@@ -1166,6 +1211,9 @@ CONFIG_CRYPTO_USER_API_AEAD                     policy<{'arm64': 'y'}>
 CONFIG_CRYPTO_USER_API_HASH                     policy<{'arm64': 'y'}>
 CONFIG_CRYPTO_USER_API_SKCIPHER                 policy<{'arm64': 'y'}>
 CONFIG_CV1800_MBOX                              policy<{'arm64': '-'}>
+CONFIG_CW1200                                   policy<{'arm64': 'n'}>
+CONFIG_CW1200_WLAN_SDIO                         policy<{'arm64': '-'}>
+CONFIG_CW1200_WLAN_SPI                          policy<{'arm64': '-'}>
 CONFIG_CXD2880_SPI_DRV                          policy<{'arm64': 'n'}>
 CONFIG_CXL_ACPI                                 policy<{'arm64': '-'}>
 CONFIG_CXL_BUS                                  policy<{'arm64': 'n'}>
@@ -1952,6 +2000,15 @@ CONFIG_IPQ_GCC_6018                             policy<{'arm64': 'y'}>
 CONFIG_IPQ_GCC_8074                             policy<{'arm64': 'y'}>
 CONFIG_IPQ_GCC_9574                             policy<{'arm64': 'y'}>
 CONFIG_IPU_BRIDGE                               policy<{'arm64': 'n'}>
+CONFIG_IPW2100                                  policy<{'arm64': 'n'}>
+CONFIG_IPW2100_DEBUG                            policy<{'arm64': '-'}>
+CONFIG_IPW2100_MONITOR                          policy<{'arm64': '-'}>
+CONFIG_IPW2200                                  policy<{'arm64': 'n'}>
+CONFIG_IPW2200_DEBUG                            policy<{'arm64': '-'}>
+CONFIG_IPW2200_MONITOR                          policy<{'arm64': '-'}>
+CONFIG_IPW2200_PROMISCUOUS                      policy<{'arm64': '-'}>
+CONFIG_IPW2200_QOS                              policy<{'arm64': '-'}>
+CONFIG_IPW2200_RADIOTAP                         policy<{'arm64': '-'}>
 CONFIG_IP_NF_ARPFILTER                          policy<{'arm64': 'm', 'arm64-qcom-rt': '-'}>
 CONFIG_IP_NF_ARPTABLES                          policy<{'arm64': 'm', 'arm64-qcom-rt': '-'}>
 CONFIG_IP_NF_FILTER                             policy<{'arm64': 'm', 'arm64-qcom-rt': '-'}>
@@ -2042,6 +2099,15 @@ CONFIG_LEDS_SC27XX_BLTC                         policy<{'arm64': '-'}>
 CONFIG_LEDS_SUN50I_A100                         policy<{'arm64': '-'}>
 CONFIG_LEDS_TRIGGER_CPU                         policy<{'arm64': 'y', 'arm64-qcom-rt': '-'}>
 CONFIG_LEGACY_PTY_COUNT                         policy<{'arm64': '-'}>
+CONFIG_LIBERTAS                                 policy<{'arm64': 'n'}>
+CONFIG_LIBERTAS_DEBUG                           policy<{'arm64': '-'}>
+CONFIG_LIBERTAS_MESH                            policy<{'arm64': '-'}>
+CONFIG_LIBERTAS_SDIO                            policy<{'arm64': '-'}>
+CONFIG_LIBERTAS_SPI                             policy<{'arm64': '-'}>
+CONFIG_LIBERTAS_THINFIRM                        policy<{'arm64': 'n'}>
+CONFIG_LIBERTAS_THINFIRM_DEBUG                  policy<{'arm64': '-'}>
+CONFIG_LIBERTAS_THINFIRM_USB                    policy<{'arm64': '-'}>
+CONFIG_LIBERTAS_USB                             policy<{'arm64': '-'}>
 CONFIG_LIBETH                                   policy<{'arm64': '-'}>
 CONFIG_LIBETH_XDP                               policy<{'arm64': '-'}>
 CONFIG_LIBFC                                    policy<{'arm64': '-'}>
@@ -2049,6 +2115,8 @@ CONFIG_LIBFCOE                                  policy<{'arm64': '-'}>
 CONFIG_LIBIE                                    policy<{'arm64': '-'}>
 CONFIG_LIBIE_ADMINQ                             policy<{'arm64': '-'}>
 CONFIG_LIBIE_FWLOG                              policy<{'arm64': '-'}>
+CONFIG_LIBIPW                                   policy<{'arm64': '-'}>
+CONFIG_LIBIPW_DEBUG                             policy<{'arm64': '-'}>
 CONFIG_LIQUIDIO                                 policy<{'arm64': 'n'}>
 CONFIG_LIQUIDIO_CORE                            policy<{'arm64': '-'}>
 CONFIG_LIQUIDIO_VF                              policy<{'arm64': 'n'}>
@@ -2474,6 +2542,12 @@ CONFIG_OWL_EMAC                                 policy<{'arm64': '-'}>
 CONFIG_OWL_PM_DOMAINS                           policy<{'arm64': '-'}>
 CONFIG_OWL_PM_DOMAINS_HELPER                    policy<{'arm64': '-'}>
 CONFIG_OWL_TIMER                                policy<{'arm64': '-'}>
+CONFIG_P54_COMMON                               policy<{'arm64': 'n'}>
+CONFIG_P54_LEDS                                 policy<{'arm64': '-'}>
+CONFIG_P54_PCI                                  policy<{'arm64': '-'}>
+CONFIG_P54_SPI                                  policy<{'arm64': '-'}>
+CONFIG_P54_SPI_DEFAULT_EEPROM                   policy<{'arm64': '-'}>
+CONFIG_P54_USB                                  policy<{'arm64': '-'}>
 CONFIG_PAGE_BLOCK_MAX_ORDER                     policy<{'arm64': '10'}>
 CONFIG_PARMAN                                   policy<{'arm64': '-'}>
 CONFIG_PATA_IMX                                 policy<{'arm64': '-'}>
@@ -2824,6 +2898,7 @@ CONFIG_PINCTRL_X1E80100                         policy<{'arm64': 'y'}>
 CONFIG_PINCTRL_ZYNQMP                           policy<{'arm64': '-'}>
 CONFIG_PKCS7_TEST_KEY                           policy<{'arm64': 'n'}>
 CONFIG_PLATFORM_SI4713                          policy<{'arm64': '-'}>
+CONFIG_PLFXLC                                   policy<{'arm64': 'n'}>
 CONFIG_PLIP                                     policy<{'arm64': 'n'}>
 CONFIG_PM_AUTOSLEEP                             policy<{'arm64': 'y'}>
 CONFIG_PM_WAKELOCKS_LIMIT                       policy<{'arm64': '0'}>
@@ -2978,6 +3053,8 @@ CONFIG_QORIQ_THERMAL                            policy<{'arm64': '-'}>
 CONFIG_QTI_BCL_PMIC5                            policy<{'arm64': '-'}>
 CONFIG_QTI_DEVFREQ_CDEV                         policy<{'arm64': '-'}>
 CONFIG_QTI_TZ_LOG                               policy<{'arm64': '-'}>
+CONFIG_QTNFMAC                                  policy<{'arm64': '-'}>
+CONFIG_QTNFMAC_PCIE                             policy<{'arm64': 'n'}>
 CONFIG_QUEUED_RWLOCKS                           policy<{'arm64': 'y', 'arm64-qcom-rt': '-'}>
 CONFIG_RADIO_MAXIRADIO                          policy<{'arm64': 'n'}>
 CONFIG_RADIO_SAA7706H                           policy<{'arm64': 'n'}>
@@ -3133,7 +3210,28 @@ CONFIG_RTC_DRV_TI_K3                            policy<{'arm64': '-'}>
 CONFIG_RTC_DRV_XGENE                            policy<{'arm64': '-'}>
 CONFIG_RTD119X_WATCHDOG                         policy<{'arm64': '-'}>
 CONFIG_RTK_SYSTIMER                             policy<{'arm64': '-'}>
+CONFIG_RTL8180                                  policy<{'arm64': 'n'}>
+CONFIG_RTL8187                                  policy<{'arm64': 'n'}>
+CONFIG_RTL8187_LEDS                             policy<{'arm64': '-'}>
+CONFIG_RTL8188EE                                policy<{'arm64': 'n'}>
+CONFIG_RTL8192CE                                policy<{'arm64': 'n'}>
+CONFIG_RTL8192CU                                policy<{'arm64': 'n'}>
+CONFIG_RTL8192C_COMMON                          policy<{'arm64': '-'}>
+CONFIG_RTL8192DE                                policy<{'arm64': 'n'}>
+CONFIG_RTL8192DU                                policy<{'arm64': 'n'}>
+CONFIG_RTL8192D_COMMON                          policy<{'arm64': '-'}>
+CONFIG_RTL8192EE                                policy<{'arm64': 'n'}>
+CONFIG_RTL8192SE                                policy<{'arm64': 'n'}>
+CONFIG_RTL8723AE                                policy<{'arm64': 'n'}>
+CONFIG_RTL8723BE                                policy<{'arm64': 'n'}>
 CONFIG_RTL8723BS                                policy<{'arm64': 'n'}>
+CONFIG_RTL8723_COMMON                           policy<{'arm64': '-'}>
+CONFIG_RTL8821AE                                policy<{'arm64': 'n'}>
+CONFIG_RTLBTCOEXIST                             policy<{'arm64': '-'}>
+CONFIG_RTLWIFI                                  policy<{'arm64': '-'}>
+CONFIG_RTLWIFI_DEBUG                            policy<{'arm64': '-'}>
+CONFIG_RTLWIFI_PCI                              policy<{'arm64': '-'}>
+CONFIG_RTLWIFI_USB                              policy<{'arm64': '-'}>
 CONFIG_RTSN                                     policy<{'arm64': '-'}>
 CONFIG_RUSTC_VERSION_TEXT                       policy<{'arm64': '-'}>
 CONFIG_RUST_BITMAP_HARDENED                     policy<{'arm64': '-'}>
@@ -3790,6 +3888,8 @@ CONFIG_SPRD_THERMAL                             policy<{'arm64': '-'}>
 CONFIG_SPRD_TIMER                               policy<{'arm64': '-'}>
 CONFIG_SPRD_UMS512_CLK                          policy<{'arm64': '-'}>
 CONFIG_SPRD_WATCHDOG                            policy<{'arm64': '-'}>
+CONFIG_SSB_B43_PCI_BRIDGE                       policy<{'arm64': '-'}>
+CONFIG_SSB_BLOCKIO                              policy<{'arm64': '-'}>
 CONFIG_STACKDEPOT_ALWAYS_INIT                   policy<{'arm64': 'y'}>
 CONFIG_STM32MP_EXTI                             policy<{'arm64': '-'}>
 CONFIG_STM32_ADC                                policy<{'arm64': '-'}>
@@ -4289,6 +4389,7 @@ CONFIG_VIDEO_VIVID_MAX_DEVS                     policy<{'arm64': '-'}>
 CONFIG_VIDEO_VIVID_OSD                          policy<{'arm64': '-'}>
 CONFIG_VIDEO_WAVE_VPU                           policy<{'arm64': '-'}>
 CONFIG_VIRTIO_VSOCKETS_COMMON                   policy<{'arm64': 'y'}>
+CONFIG_VIRT_WIFI                                policy<{'arm64': 'n'}>
 CONFIG_VIRT_XFER_TO_GUEST_WORK                  policy<{'arm64': 'y', 'arm64-qcom-rt': '-'}>
 CONFIG_VISCONTI_WATCHDOG                        policy<{'arm64': '-'}>
 CONFIG_VISL_DEBUGFS                             policy<{'arm64': '-'}>
@@ -4300,7 +4401,26 @@ CONFIG_VSOCKETS                                 policy<{'arm64': 'y'}>
 CONFIG_VXFS_FS                                  policy<{'arm64': 'n'}>
 CONFIG_W1_MASTER_MXC                            policy<{'arm64': '-'}>
 CONFIG_WANXL                                    policy<{'arm64': '-'}>
+CONFIG_WEXT_PRIV                                policy<{'arm64': '-'}>
+CONFIG_WFX                                      policy<{'arm64': 'n'}>
+CONFIG_WIL6210                                  policy<{'arm64': 'n'}>
+CONFIG_WIL6210_DEBUGFS                          policy<{'arm64': '-'}>
+CONFIG_WIL6210_ISR_COR                          policy<{'arm64': '-'}>
+CONFIG_WIL6210_TRACING                          policy<{'arm64': '-'}>
+CONFIG_WILC1000                                 policy<{'arm64': '-'}>
+CONFIG_WILC1000_HW_OOB_INTR                     policy<{'arm64': '-'}>
+CONFIG_WILC1000_SDIO                            policy<{'arm64': 'n'}>
+CONFIG_WILC1000_SPI                             policy<{'arm64': 'n'}>
+CONFIG_WIRELESS_EXT                             policy<{'arm64': '-'}>
+CONFIG_WL1251                                   policy<{'arm64': 'n'}>
+CONFIG_WL1251_SDIO                              policy<{'arm64': '-'}>
+CONFIG_WL1251_SPI                               policy<{'arm64': '-'}>
+CONFIG_WL12XX                                   policy<{'arm64': 'n'}>
+CONFIG_WL18XX                                   policy<{'arm64': 'n'}>
 CONFIG_WLAN_VENDOR_BCMDHD                       policy<{'arm64': '-'}>
+CONFIG_WLCORE                                   policy<{'arm64': 'n'}>
+CONFIG_WLCORE_SDIO                              policy<{'arm64': '-'}>
+CONFIG_WLCORE_SPI                               policy<{'arm64': '-'}>
 CONFIG_WQ_POWER_EFFICIENT_DEFAULT               policy<{'arm64': 'n'}>
 CONFIG_X25                                      policy<{'arm64': 'n'}>
 CONFIG_XEN_SCSI_BACKEND                         policy<{'arm64': '-'}>
@@ -4315,6 +4435,8 @@ CONFIG_XLNX_R5_REMOTEPROC                       policy<{'arm64': '-'}>
 CONFIG_XOR_BLOCKS                               policy<{'arm64': 'm', 'arm64-qcom': 'y'}>
 CONFIG_XZ_DEC_TEST                              policy<{'arm64': 'n'}>
 CONFIG_YAM                                      policy<{'arm64': '-'}>
+CONFIG_ZD1211RW                                 policy<{'arm64': 'n'}>
+CONFIG_ZD1211RW_DEBUG                           policy<{'arm64': '-'}>
 CONFIG_ZONEFS_FS                                policy<{'arm64': 'n'}>
 CONFIG_ZYNQMP_FIRMWARE                          policy<{'arm64': '-'}>
 CONFIG_ZYNQMP_FIRMWARE_DEBUG                    policy<{'arm64': '-'}>
