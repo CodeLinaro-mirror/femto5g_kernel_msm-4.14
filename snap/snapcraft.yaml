@@ -192,9 +192,13 @@ parts:
     source: https://github.com/canonical/snapd.git
     source-branch: master
     override-build: |
-      rm -rf core-initrd
-      git checkout core-initrd
+      # Start from a clean tree, the part can get built more than once
+      git reset --hard --quiet
+      git clean -ffdx --quiet
+      # Local patches on top of snapd, most of them meant for upstream
+      git apply --verbose "${CRAFT_PROJECT_DIR}"/snap/local/ubuntu-core-initramfs/*.patch
       cd core-initrd
+      # Disable deb test runs, we don't modify code, just trying to build kernel snap fast
       export DEB_BUILD_OPTIONS=nocheck
       export DEBEMAIL="ubuntu@ubuntu.com"
       export DEBFULLNAME="Ubuntu"
@@ -202,10 +206,11 @@ parts:
       TEST_BUILD=1 ./build-source-pkgs.sh
       tar -xf ubuntu-core-initramfs_*26.04.tar.xz
       cd 26.04
-      apt build-dep . -y
-      export DEB_BUILD_OPTIONS=nocheck
-      dpkg-buildpackage -us -uc
-      cp ../ubuntu-core-initramfs_*26.04_arm64.deb ${CRAFT_PART_INSTALL}/ubuntu-core-initramfs.deb
+      # Build (or cross-build) the deb for the arch the snap is built for, it is
+      # installed into the ${CRAFT_ARCH_BUILD_FOR} chroot the initrd plugin builds in
+      apt-get build-dep --host-architecture "${CRAFT_ARCH_BUILD_FOR}" -y .
+      dpkg-buildpackage -us -uc --host-arch "${CRAFT_ARCH_BUILD_FOR}"
+      cp ../ubuntu-core-initramfs_*26.04_"${CRAFT_ARCH_BUILD_FOR}".deb "${CRAFT_PART_INSTALL}"/ubuntu-core-initramfs.deb
     build-packages:
       - devscripts
       - dpkg-dev
