@@ -229,8 +229,9 @@ parts:
 
   ubuntu-core-initramfs:
     plugin: nil
-    source: https://github.com/canonical/snapd.git
-    source-branch: master
+    source: https://git.launchpad.net/~ondrak/+git/snapd
+    source-type: git
+    source-branch: ab-combined
     override-build: |
       rm -rf core-initrd
       git checkout core-initrd
