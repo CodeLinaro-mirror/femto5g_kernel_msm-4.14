@@ -1394,6 +1394,8 @@ CONFIG_DRM_UDL                                  policy<{'arm64': 'n'}>
 CONFIG_DRM_VKMS                                 policy<{'arm64': 'n'}>
 CONFIG_DRM_VMWGFX                               policy<{'arm64': 'n'}>
 CONFIG_DRM_XE                                   policy<{'arm64': 'n'}>
+CONFIG_DRM_XEN                                  policy<{'arm64': '-'}>
+CONFIG_DRM_XEN_FRONTEND                         policy<{'arm64': 'n'}>
 CONFIG_DRM_XE_DEBUG                             policy<{'arm64': '-'}>
 CONFIG_DRM_XE_DEBUG_MEM                         policy<{'arm64': '-'}>
 CONFIG_DRM_XE_DEBUG_MEMIRQ                      policy<{'arm64': '-'}>
@@ -1688,6 +1690,7 @@ CONFIG_FB_XILINX                                policy<{'arm64': '-'}>
 CONFIG_FCOE                                     policy<{'arm64': '-'}>
 CONFIG_FEC                                      policy<{'arm64': '-'}>
 CONFIG_FIND_BIT_BENCHMARK_RUST                  policy<{'arm64': '-'}>
+CONFIG_FIND_NORMAL_PAGE                         policy<{'arm64': '-'}>
 CONFIG_FIREWIRE                                 policy<{'arm64': 'n'}>
 CONFIG_FIREWIRE_NET                             policy<{'arm64': '-'}>
 CONFIG_FIREWIRE_NOSY                            policy<{'arm64': 'n'}>
@@ -2772,6 +2775,7 @@ CONFIG_PCI_AARDVARK                             policy<{'arm64': '-'}>
 CONFIG_PCI_BRIDGE_EMUL                          policy<{'arm64': '-'}>
 CONFIG_PCI_EPF_VNTB                             policy<{'arm64': '-'}>
 CONFIG_PCI_HYPERV                               policy<{'arm64': '-'}>
+CONFIG_PCI_HYPERV_INTERFACE                     policy<{'arm64': 'n'}>
 CONFIG_PCI_IMX6                                 policy<{'arm64': '-'}>
 CONFIG_PCI_IMX6_EP                              policy<{'arm64': '-'}>
 CONFIG_PCI_IMX6_HOST                            policy<{'arm64': '-'}>
@@ -2794,6 +2798,7 @@ CONFIG_PCMCIA                                   policy<{'arm64': '-'}>
 CONFIG_PCMCIA_XIRCOM                            policy<{'arm64': '-'}>
 CONFIG_PCS_LYNX                                 policy<{'arm64': 'm'}>
 CONFIG_PCS_RZN1_MIIC                            policy<{'arm64': '-'}>
+CONFIG_PDS_VFIO_PCI                             policy<{'arm64': 'n'}>
 CONFIG_PECI_NPCM                                policy<{'arm64': '-'}>
 CONFIG_PERSISTENT_HUGE_ZERO_FOLIO               policy<{'arm64': 'n', 'arm64-qcom-rt': '-'}>
 CONFIG_PHONET                                   policy<{'arm64': 'n'}>
@@ -4050,6 +4055,7 @@ CONFIG_SND_VIRMIDI                              policy<{'arm64': 'n'}>
 CONFIG_SND_VIRTUOSO                             policy<{'arm64': 'n'}>
 CONFIG_SND_VX222                                policy<{'arm64': 'n'}>
 CONFIG_SND_VX_LIB                               policy<{'arm64': '-'}>
+CONFIG_SND_XEN_FRONTEND                         policy<{'arm64': 'n'}>
 CONFIG_SND_YMFPCI                               policy<{'arm64': 'n'}>
 CONFIG_SNI_NETSEC                               policy<{'arm64': '-'}>
 CONFIG_SOCFPGA_FPGA_BRIDGE                      policy<{'arm64': '-'}>
@@ -4347,6 +4353,7 @@ CONFIG_TTPCI_EEPROM                             policy<{'arm64': '-'}>
 CONFIG_TURRIS_MOX_RWTM                          policy<{'arm64': '-'}>
 CONFIG_TURRIS_MOX_RWTM_KEYCTL                   policy<{'arm64': '-'}>
 CONFIG_TURRIS_SIGNING_KEY                       policy<{'arm64': '-'}>
+CONFIG_UACCE                                    policy<{'arm64': 'n'}>
 CONFIG_UBIFS_ATIME_SUPPORT                      policy<{'arm64': '-'}>
 CONFIG_UBIFS_FS                                 policy<{'arm64': 'n'}>
 CONFIG_UBIFS_FS_ADVANCED_COMPR                  policy<{'arm64': '-'}>
@@ -4647,6 +4654,8 @@ CONFIG_VIDEO_VIVID_CEC                          policy<{'arm64': '-'}>
 CONFIG_VIDEO_VIVID_MAX_DEVS                     policy<{'arm64': '-'}>
 CONFIG_VIDEO_VIVID_OSD                          policy<{'arm64': '-'}>
 CONFIG_VIDEO_WAVE_VPU                           policy<{'arm64': '-'}>
+CONFIG_VIRTIO_VFIO_PCI                          policy<{'arm64': 'n'}>
+CONFIG_VIRTIO_VSOCKETS                          policy<{'arm64': 'n'}>
 CONFIG_VIRTIO_VSOCKETS_COMMON                   policy<{'arm64': 'y'}>
 CONFIG_VIRT_WIFI                                policy<{'arm64': 'n'}>
 CONFIG_VIRT_XFER_TO_GUEST_WORK                  policy<{'arm64': 'y', 'arm64-qcom-rt': '-'}>
@@ -4656,7 +4665,11 @@ CONFIG_VMAP_PFN                                 policy<{'arm64': '-'}>
 CONFIG_VME_FAKE                                 policy<{'arm64': 'n'}>
 CONFIG_VME_TSI148                               policy<{'arm64': 'n'}>
 CONFIG_VME_USER                                 policy<{'arm64': 'n'}>
+CONFIG_VMWARE_VMCI                              policy<{'arm64': 'n'}>
+CONFIG_VMWARE_VMCI_VSOCKETS                     policy<{'arm64': '-'}>
 CONFIG_VSOCKETS                                 policy<{'arm64': 'y'}>
+CONFIG_VSOCKETS_DIAG                            policy<{'arm64': 'n'}>
+CONFIG_VSOCKETS_LOOPBACK                        policy<{'arm64': 'n'}>
 CONFIG_VXFS_FS                                  policy<{'arm64': 'n'}>
 CONFIG_W1_MASTER_MXC                            policy<{'arm64': '-'}>
 CONFIG_WANXL                                    policy<{'arm64': '-'}>
@@ -4682,6 +4695,20 @@ CONFIG_WLCORE_SDIO                              policy<{'arm64': '-'}>
 CONFIG_WLCORE_SPI                               policy<{'arm64': '-'}>
 CONFIG_WQ_POWER_EFFICIENT_DEFAULT               policy<{'arm64': 'n'}>
 CONFIG_X25                                      policy<{'arm64': 'n'}>
+CONFIG_XENFS                                    policy<{'arm64': 'n'}>
+CONFIG_XEN_BLKDEV_BACKEND                       policy<{'arm64': 'n'}>
+CONFIG_XEN_COMPAT_XENFS                         policy<{'arm64': '-'}>
+CONFIG_XEN_DEV_EVTCHN                           policy<{'arm64': 'n'}>
+CONFIG_XEN_FRONT_PGDIR_SHBUF                    policy<{'arm64': '-'}>
+CONFIG_XEN_GNTDEV                               policy<{'arm64': 'n'}>
+CONFIG_XEN_GNTDEV_DMABUF                        policy<{'arm64': '-'}>
+CONFIG_XEN_GRANT_DEV_ALLOC                      policy<{'arm64': 'n'}>
+CONFIG_XEN_NETDEV_BACKEND                       policy<{'arm64': 'n'}>
+CONFIG_XEN_PCIDEV_STUB                          policy<{'arm64': 'n'}>
+CONFIG_XEN_PCI_STUB                             policy<{'arm64': '-'}>
+CONFIG_XEN_PRIVCMD                              policy<{'arm64': 'n'}>
+CONFIG_XEN_PRIVCMD_EVENTFD                      policy<{'arm64': '-'}>
+CONFIG_XEN_PVCALLS_FRONTEND                     policy<{'arm64': 'n'}>
 CONFIG_XEN_SCSI_BACKEND                         policy<{'arm64': '-'}>
 CONFIG_XEN_SCSI_FRONTEND                        policy<{'arm64': 'n'}>
 CONFIG_XE_VFIO_PCI                              policy<{'arm64': '-'}>
