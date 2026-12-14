@@ -58,6 +58,8 @@ parts:
       # keep only the device trees and overlays the dtbs/dtbs-<soc>.img carry,
       # which the firmware is also trimmed against
       "${CRAFT_STAGE}/prune-kernel-dtbs" "${CRAFT_PART_INSTALL}/dtbs" "${CRAFT_PROJECT_DIR}"/snap/local/dtbs/dtbs-*.its
+      # keep only the listed modules and their dependencies
+      "${CRAFT_STAGE}/prune-kernel-modules" "${CRAFT_PART_INSTALL}" "${CRAFT_PROJECT_DIR}/snap/local/installed.modules"
       craftctl default
     prime:
       - -vmlinuz*
