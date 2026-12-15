@@ -1,3 +1,15 @@
+linux-qcom (7.0.0-1023.28) resolute; urgency=medium
+
+  * [all] Enable kernel snap build
+  * [all] Enable CONFIG_AUTOFS_FS
+  * [all] Enable CONFIG_ZRAM
+  * [all] Enable CONFIG_DM_CRYPT, CONFIG_DM_VERITY
+  * [all] Enable CONFIG_EROFS_FS
+  * [all] Build with pahole, for BTF and sched_ext
+  * [all] Keep the firmware of the IQ family
+
+ -- Ondrej Kubik <ondrej.kubik@canonical.com>  Tue, 15 Dec 2026 10:21:52 +0000
+
 linux-qcom (7.0.0-1023.27) resolute; urgency=medium
 
   * Miscellaneous upstream changes
