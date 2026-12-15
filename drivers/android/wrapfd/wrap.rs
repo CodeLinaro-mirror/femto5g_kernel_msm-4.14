@@ -31,7 +31,7 @@ use kernel::{
     task::Task,
     types::ForeignOwnable,
     uaccess::UserSlice,
-    uapi,
+    uapi, warn_on,
 };
 
 pub(crate) static WRAP_FOPS: AnonInodeFileVTable<Wrap> =
@@ -340,7 +340,10 @@ impl<'a> Drop for UseGuard<'a> {
     fn drop(&mut self) {
         let mut guard = self.0.inner.lock();
         guard.state = match guard.state {
-            WrapState::Available => panic!(),
+            WrapState::Available => {
+                warn_on!(true);
+                WrapState::Available
+            }
             WrapState::InUse(1) => WrapState::Available,
             WrapState::InUse(n) => WrapState::InUse(n - 1),
         };
@@ -964,13 +967,8 @@ impl DeferredMmapCounter {
 
 /// Performs argument validation and extracts a reference to a Wrap from the supplied `file`,
 /// iff that file is one we created earlier in `create_wrap_file`.
-fn with_wrap_helper(
-    file: *mut bindings::file,
-    label: &'static str,
-    f: impl FnOnce(&Wrap) -> Result,
-) -> Result {
+fn with_wrap_helper(file: *mut bindings::file, f: impl FnOnce(&Wrap) -> Result) -> Result {
     if file.is_null() {
-        pr_warn!("{label}: file is NULL!\n");
         return Err(EBADF);
     }
 
@@ -997,9 +995,8 @@ unsafe extern "C" fn wrapfd_get_mappable(
     dev: *mut bindings::device,
     mappable: *mut bindings::wrapfd_mappable,
 ) -> ffi::c_int {
-    let result = with_wrap_helper(file, "wrapfd_get_mappable", |wrap| {
+    let result = with_wrap_helper(file, |wrap| {
         if dev.is_null() {
-            pr_warn!("wrapfd_get_mappable: dev is NULL!\n");
             return Err(ENODEV);
         }
 
@@ -1056,9 +1053,8 @@ unsafe extern "C" fn wrapfd_put_mappable(
     dev: *mut bindings::device,
     mappable: *mut bindings::wrapfd_mappable,
 ) -> ffi::c_int {
-    let result = with_wrap_helper(file, "wrapfd_put_mappable", |wrap| {
+    let result = with_wrap_helper(file, |wrap| {
         if dev.is_null() {
-            pr_warn!("wrapfd_put_mappable: dev is NULL!\n");
             return Err(ENODEV);
         }
 
@@ -1078,7 +1074,7 @@ unsafe extern "C" fn wrapfd_put_mappable(
             return Err(EINVAL);
         }
 
-        if guard.num_mappable_refs == 0 {
+        if warn_on!(guard.num_mappable_refs == 0) {
             return Err(EINVAL);
         }
 
@@ -1120,9 +1116,8 @@ unsafe extern "C" fn wrapfd_add_listener(
     param: *mut ffi::c_void,
     handlep: *mut *mut ffi::c_void,
 ) -> ffi::c_int {
-    let result = with_wrap_helper(file, "wrapfd_add_listener", |wrap| {
+    let result = with_wrap_helper(file, |wrap| {
         if dev.is_null() {
-            pr_warn!("wrapfd_add_listener: dev is NULL!\n");
             return Err(ENODEV);
         }
 
@@ -1231,7 +1226,7 @@ unsafe extern "C" fn wrapfd_acquire_ownership(
     file: *mut bindings::file,
     dev: *mut bindings::device,
 ) -> ffi::c_int {
-    let result = with_wrap_helper(file, "wrapfd_acquire_ownership", |wrap| {
+    let result = with_wrap_helper(file, |wrap| {
         if dev.is_null() {
             return Err(ENODEV);
         }
@@ -1287,7 +1282,7 @@ unsafe extern "C" fn wrapfd_release_ownership(
     file: *mut bindings::file,
     dev: *mut bindings::device,
 ) -> ffi::c_int {
-    let result = with_wrap_helper(file, "wrapfd_release_ownership", |wrap| {
+    let result = with_wrap_helper(file, |wrap| {
         if dev.is_null() {
             return Err(ENODEV);
         }
@@ -1333,7 +1328,7 @@ unsafe extern "C" fn empty_wrapfd(
     file: *mut bindings::file,
     dev: *mut bindings::device,
 ) -> ffi::c_int {
-    let result = with_wrap_helper(file, "empty_wrapfd", |wrap| {
+    let result = with_wrap_helper(file, |wrap| {
         if dev.is_null() {
             return Err(ENODEV);
         }
@@ -1391,10 +1386,9 @@ unsafe extern "C" fn is_wrapfd_file(file: *mut bindings::file) -> bool {
 unsafe fn wrapfd_set_guest_policy(
     file: *mut bindings::file,
     dev: *mut bindings::device,
-    label: &'static str,
     allow: AllowState,
 ) -> ffi::c_int {
-    let result = with_wrap_helper(file, label, |wrap| {
+    let result = with_wrap_helper(file, |wrap| {
         if dev.is_null() {
             return Err(ENODEV);
         }
@@ -1425,7 +1419,7 @@ unsafe extern "C" fn wrapfd_allow_guests(
 ) -> ffi::c_int {
     // SAFETY: The caller guarantees `file` and `dev` are NULL or valid pointers to live objects
     // for the duration of this call.
-    unsafe { wrapfd_set_guest_policy(file, dev, "wrapfd_allow_guests", AllowState::AllowGuests) }
+    unsafe { wrapfd_set_guest_policy(file, dev, AllowState::AllowGuests) }
 }
 
 #[export]
@@ -1441,12 +1435,5 @@ unsafe extern "C" fn wrapfd_prohibit_guests(
 ) -> ffi::c_int {
     // SAFETY: The caller guarantees `file` and `dev` are NULL or valid pointers to live objects
     // for the duration of this call.
-    unsafe {
-        wrapfd_set_guest_policy(
-            file,
-            dev,
-            "wrapfd_prohibit_guests",
-            AllowState::ProhibitGuests,
-        )
-    }
+    unsafe { wrapfd_set_guest_policy(file, dev, AllowState::ProhibitGuests) }
 }
