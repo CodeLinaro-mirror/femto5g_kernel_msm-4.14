@@ -1,3 +1,9 @@
+linux-qcom (7.0.0-1023.29+mini) resolute; urgency=medium
+
+  * [all] Build the Ubuntu Core mini initrd (uc-mini-initramfs)
+
+ -- Ondrej Kubik <ondrej.kubik@canonical.com>  Tue, 15 Dec 2026 10:22:22 +0000
+
 linux-qcom (7.0.0-1023.28) resolute; urgency=medium
 
   * [all] Enable kernel snap build
