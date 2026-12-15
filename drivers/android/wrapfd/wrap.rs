@@ -20,7 +20,7 @@ use kernel::{
     error::to_result,
     ffi,
     fs::{file::mode, file::Offset, File, LocalFile},
-    mm::virt::VmaNew,
+    mm::{virt::VmaNew, Mm},
     module::this_module,
     new_mutex,
     prelude::*,
@@ -30,7 +30,7 @@ use kernel::{
         aref::{ARef, AlwaysRefCounted},
         Arc, Mutex,
     },
-    task::Task,
+    task::Pid,
     types::ForeignOwnable,
     uaccess::UserSlice,
     uapi, warn_on,
@@ -52,7 +52,7 @@ pub(crate) fn create_wrap_file(
 }
 
 enum WrapOwner {
-    Task(ARef<Task>),
+    Process { mm: ARef<Mm>, pid: Pid },
     Device(ARef<device::Device>),
     None,
 }
@@ -135,15 +135,15 @@ impl WrapInfo {
         }
     }
 
-    fn get_valid_owner(&mut self) -> Option<&Task> {
-        if let WrapOwner::Task(task) = &self.owner {
-            if !task.has_mm() {
+    fn get_valid_owner(&mut self) -> Option<(&Mm, Pid)> {
+        if let WrapOwner::Process { mm, .. } = &self.owner {
+            if !mm.has_users() {
                 self.reset_owner();
             }
-        };
+        }
 
         match &self.owner {
-            WrapOwner::Task(task) => Some(task),
+            WrapOwner::Process { mm, pid } => Some((mm, *pid)),
             _ => None,
         }
     }
@@ -151,7 +151,7 @@ impl WrapInfo {
     fn has_owner(&mut self) -> bool {
         match &self.owner {
             WrapOwner::None => false,
-            WrapOwner::Task(_task) => self.get_valid_owner().is_some(),
+            WrapOwner::Process { .. } => self.get_valid_owner().is_some(),
             WrapOwner::Device(_dev) => true,
         }
     }
@@ -168,10 +168,10 @@ impl WrapInfo {
     }
 
     fn owned_by_current_task(&mut self) -> bool {
-        let Some(task) = self.get_valid_owner() else {
+        let Some((mm, _pid)) = self.get_valid_owner() else {
             return false;
         };
-        task == current!().group_leader()
+        current!().mm().map(|cmm| &**cmm) == Some(mm)
     }
 
     fn owned_by_device(&self, dev: &device::Device) -> bool {
@@ -434,7 +434,12 @@ impl Wrap {
             return Err(EINVAL);
         }
 
-        guard.owner = WrapOwner::Task(ARef::from(current!().group_leader()));
+        let current = current!();
+        let mm: &Mm = current.mm().ok_or(EINVAL)?;
+        guard.owner = WrapOwner::Process {
+            mm: ARef::from(mm),
+            pid: current.tgid(),
+        };
         guard.generate_event(uapi::WRAPFD_EVENT_OWN);
 
         Ok(0)
@@ -862,8 +867,8 @@ impl AnonInodeFileInterface for Wrap {
         let mut guard = wrap.inner.lock();
         if matches!(&guard.owner, WrapOwner::Device(_dev)) {
             seq_print!(m, "owner:\t<device>\n");
-        } else if let Some(task) = guard.get_valid_owner() {
-            seq_print!(m, "owner:\t{}\n", task.pid());
+        } else if let Some((_mm, pid)) = guard.get_valid_owner() {
+            seq_print!(m, "owner:\t{}\n", pid);
         } else {
             seq_print!(m, "owner:\t<none>\n");
         }
