@@ -47,6 +47,7 @@ CONFIG_NONPORTABLE=y
 CONFIG_SMP=y
 CONFIG_NR_CPUS=32
 CONFIG_RISCV_EFFICIENT_UNALIGNED_ACCESS=y
+CONFIG_RELOCATABLE=y
 CONFIG_RANDOMIZE_BASE=y
 CONFIG_CMDLINE="console=ttynull stack_depot_disable=on cgroup_disable=pressure kasan.stacktrace=off kvm-arm.mode=protected bootconfig ioremap_guard"
 CONFIG_PM_WAKELOCKS=y
