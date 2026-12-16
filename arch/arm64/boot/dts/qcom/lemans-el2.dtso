@@ -39,3 +39,8 @@
 &remoteproc_gpdsp1 {
        iommus = <&apps_smmu 0x38c0 0x0>;
 };
+
+&qupv3_id_2 {
+	iommus = <&apps_smmu 0x5a3 0x0>,
+		 <&apps_smmu 0x5a0 0x0>;
+};
