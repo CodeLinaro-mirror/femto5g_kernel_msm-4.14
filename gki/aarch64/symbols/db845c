@@ -1130,6 +1130,7 @@
   wiphy_work_queue
 
 # required by ath12k_wifi7.ko
+  kfree_skb_list_reason
   skb_clone
 
 # required by bam_dma.ko
@@ -2032,6 +2033,8 @@
 
 # required by qcom_tzmem.ko
   __do_once_done
+  __do_once_sleepable_done
+  __do_once_sleepable_start
   __do_once_start
   gen_pool_add_owner
   gen_pool_alloc_algo_owner
@@ -2254,6 +2257,7 @@
   kstrtou8
   pm_generic_runtime_resume
   pm_generic_runtime_suspend
+  strim
 
 # required by soundwire-qcom.ko
   of_property_read_u16_index

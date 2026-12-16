@@ -695,9 +695,11 @@
   debugfs_create_file_unsafe
   devm_kmemdup
   dev_set_threaded
+  disable_delayed_work_sync
   dmam_alloc_attrs
   dma_map_page_attrs
   dma_unmap_page_attrs
+  enable_delayed_work
   idr_get_next
   ieee80211_beacon_loss
   ieee80211_calc_rx_airtime
@@ -815,6 +817,7 @@
 # required by snd-aloop.ko
   devm_kstrdup
   hrtimer_try_to_cancel
+  kstrdup
   put_device
   snd_card_ref
   snd_card_rw_proc_new
