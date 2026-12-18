@@ -125,6 +125,7 @@ _X86_64_GKI_MODULES_LIST = [
 
 _RISCV64_GKI_MODULES_LIST = [
     # keep sorted
+    "drivers/misc/vcpu_stall_detector.ko",
     "drivers/power/sequencing/pwrseq-core.ko",
 ]
 
@@ -314,7 +315,7 @@ def _get_kunit_modules_list_minus_select(arch, map_each):
     elif arch == "x86_64":
         kunit_modules_list += ["drivers/clk/clk_kunit_helpers.ko"] + _KUNIT_RUST_MODULES_LIST
     elif arch == "riscv64":
-        kunit_modules_list += _KUNIT_CLK_MODULES_LIST
+        kunit_modules_list += _KUNIT_CLK_MODULES_LIST + _KUNIT_OF_MODULES_LIST
 
     return _apply(map_each, kunit_modules_list)
 
