@@ -264,6 +264,7 @@
   bt_warn
   bt_warn_ratelimited
   buffer_migrate_folio
+  BUG_func
   build_skb
   bus_find_device
   bus_for_each_dev
@@ -281,6 +282,7 @@
   cancel_work
   cancel_work_sync
   capable
+  cc_mkdec
   cdc_ncm_bind_common
   cdc_ncm_change_mtu
   cdc_ncm_fill_tx_frame
@@ -2553,6 +2555,8 @@
   __put_user_4
   __put_user_8
   pv_info
+  pv_mmio
+  pv_ops
   queue_delayed_work_on
   queue_limits_commit_update
   queue_limits_commit_update_frozen
