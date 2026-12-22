@@ -1119,6 +1119,7 @@
   gcma_stat_get
   generic_device_group
   generic_file_llseek
+  generic_handle_demux_domain_irq
   generic_handle_domain_irq
   generic_handle_domain_irq_safe
   genlmsg_multicast_allns
