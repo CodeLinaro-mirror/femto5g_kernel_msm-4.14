@@ -1320,6 +1320,7 @@
   _find_next_bit
   flow_keys_basic_dissector
   __folio_put
+  ipv6_find_hdr
   __napi_alloc_frag_align
   napi_alloc_skb
   napi_consume_skb
@@ -1372,6 +1373,7 @@
   virtqueue_reset
   virtqueue_resize
   virtqueue_unmap_single_attrs
+  __vlan_get_protocol_offset
   xdp_convert_zc_to_xdp_frame
   xdp_do_flush
   xdp_do_redirect
