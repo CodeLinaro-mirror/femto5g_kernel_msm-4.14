@@ -2036,7 +2036,8 @@ static int __pkvm_mem_abort_dmabuf(struct kvm_vcpu *vcpu, struct kvm_memory_slot
 			if (file)
 				fput(file);
 			kvm_release_page_clean(page);
-			return -EFAULT;
+			/* May be a device, see pkvm_mem_abort_range(). */
+			return is_error_pfn(pfn) ? -EFAULT : -EREMOTEIO;
 		}
 
 		if (!writable || !file || !is_dma_buf_file(file)) {
