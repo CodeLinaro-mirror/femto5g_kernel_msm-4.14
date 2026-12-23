@@ -157,6 +157,8 @@ run_test ./anon_rmap_split_window_p3s
 run_test ./fork_dontfork_slice_p3s
 run_test ../../ring-buffer/p3s/trace_ring_buffer_mmap_p3s
 run_test ./truncate_p3s
+run_test ./gup_contract_p3s.sh
+run_test ./gup_contract_p3s.sh --native
 run_test ./gup_retry_p3s.sh
 run_test ./iov_iter_p3s.sh
 run_test ./iov_range_retry_p3s.sh

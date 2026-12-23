@@ -111,6 +111,8 @@ SPDX-License-Identifier: GPL-2.0 OR Apache-2.0
         <option name="test-command-line" key="kselftest_mm_p3s_fork_dontfork_slice_p3s" value="cd &ktest_dir;/mm/p3s; export TMPDIR=/data/local/tmp; ./fork_dontfork_slice_p3s" />
         <option name="test-command-line" key="kselftest_ring_buffer_p3s_trace_ring_buffer_mmap_p3s" value="cd &ktest_dir;/mm/p3s; export TMPDIR=/data/local/tmp; ../../ring-buffer/p3s/trace_ring_buffer_mmap_p3s" />
         <option name="test-command-line" key="kselftest_mm_p3s_truncate_p3s" value="cd &ktest_dir;/mm/p3s; export TMPDIR=/data/local/tmp; ./truncate_p3s" />
+        <option name="test-command-line" key="kselftest_mm_p3s_gup_contract_p3s" value="cd &ktest_dir;/mm/p3s; export TMPDIR=/data/local/tmp; sh ./gup_contract_p3s.sh" />
+        <option name="test-command-line" key="kselftest_mm_p3s_gup_contract_p3s_native" value="cd &ktest_dir;/mm/p3s; export TMPDIR=/data/local/tmp; sh ./gup_contract_p3s.sh --native" />
         <option name="test-command-line" key="kselftest_mm_p3s_gup_retry_p3s" value="cd &ktest_dir;/mm/p3s; export TMPDIR=/data/local/tmp; sh ./gup_retry_p3s.sh" />
         <option name="test-command-line" key="kselftest_mm_p3s_iov_iter_p3s" value="cd &ktest_dir;/mm/p3s; export TMPDIR=/data/local/tmp; sh ./iov_iter_p3s.sh" />
         <option name="test-command-line" key="kselftest_mm_p3s_iov_range_retry_p3s" value="cd &ktest_dir;/mm/p3s; export TMPDIR=/data/local/tmp; sh ./iov_range_retry_p3s.sh" />

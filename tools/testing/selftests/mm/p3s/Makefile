@@ -36,9 +36,9 @@ TEST_PROGS += mremap_pgoff_p3s.sh
 TEST_GEN_PROGS += anon_rmap_split_window_p3s dontneed_refault_p3s fork_dontfork_slice_p3s fork_page_size_p3s hole_anon_p3s packed_anon_p3s zero_sibling_mlock_p3s
 
 # Exercise GUP and iov_iter slice boundaries
-TEST_GEN_FILES += fault_in_p3s vma_address_end_p3s gup_retry_p3s iov_iter_p3s iov_range_retry_p3s mmap_fail_p3s page_range_p3s
+TEST_GEN_FILES += fault_in_p3s vma_address_end_p3s gup_contract_p3s gup_retry_p3s iov_iter_p3s iov_range_retry_p3s mmap_fail_p3s page_range_p3s
 
-TEST_PROGS += fault_in_p3s.sh gup_retry_p3s.sh iov_iter_p3s.sh iov_range_retry_p3s.sh mmap_fail_p3s.sh page_range_p3s.sh vma_address_end_p3s.sh
+TEST_PROGS += fault_in_p3s.sh gup_contract_p3s.sh gup_retry_p3s.sh iov_iter_p3s.sh iov_range_retry_p3s.sh mmap_fail_p3s.sh page_range_p3s.sh vma_address_end_p3s.sh
 
 # Check remote MM access and process release
 TEST_GEN_PROGS += mixed_context_switch_p3s mixed_mm_access_p3s process_madvise_p3s process_mrelease_p3s process_vm_access_p3s process_vm_packed_p3s remote_write_dontneed_p3s
@@ -91,6 +91,7 @@ P3S_NATIVE_BIN_PROGS := \
 P3S_NATIVE_SH_PROGS := \
 	remap_pfn_cow_native_p3s \
 	pfn_insert_native_p3s \
+	gup_contract_native_p3s \
 	iov_range_retry_native_p3s \
 	page_range_native_p3s
 P3S_NATIVE_PROGS := $(P3S_NATIVE_BIN_PROGS) $(P3S_NATIVE_SH_PROGS)
@@ -125,6 +126,7 @@ endef
 $(eval $(call p3s_test_hdrs,fault_in_p3s,fault_in_p3s.h))
 $(eval $(call p3s_test_hdrs,vma_address_end_p3s,vma_address_end_p3s.h))
 $(eval $(call p3s_test_hdrs,pfn_insert_p3s,pfn_insert_p3s.h))
+$(eval $(call p3s_test_hdrs,gup_contract_p3s,gup_contract_p3s.h))
 $(eval $(call p3s_test_hdrs,gup_retry_p3s,gup_retry_p3s.h))
 $(eval $(call p3s_test_hdrs,iov_iter_p3s,iov_iter_p3s.h))
 $(eval $(call p3s_test_hdrs,iov_range_retry_p3s,iov_range_retry_p3s.h))
