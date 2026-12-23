@@ -205,6 +205,7 @@ filegroup(
         "gki/aarch64/symbols/db845c",
         "gki/aarch64/symbols/desktop",
         "gki/aarch64/symbols/kunit",
+        "gki/aarch64/symbols/pixel",
         "gki/aarch64/symbols/virtual_device",
     ],
     visibility = ["//visibility:public"],
