@@ -4,11 +4,24 @@
 #include <linux/mm.h>
 #include <linux/module.h>
 #include <linux/p3s.h>
+#include <linux/p3s/gup.h>
 #include <linux/uaccess.h>
 
 #include "../gup_retry_p3s.h"
 
 #include "../p3s_misc_module.h"
+
+static long pin_retry_pages(unsigned long addr, unsigned long nr,
+			    struct page **pages)
+{
+	int locked = 0;
+
+	if (mm_is_p3s_4k(current->mm))
+		return p3s_gup_4k_remote(current->mm, addr, nr, 0, true, pages,
+					 &locked);
+
+	return pin_user_pages_unlocked(addr, nr, pages, 0);
+}
 
 static long gup_retry_p3s_ioctl(struct file *file, unsigned int cmd,
 				unsigned long arg)
@@ -24,16 +37,14 @@ static long gup_retry_p3s_ioctl(struct file *file, unsigned int cmd,
 	if (copy_from_user(&request, (void __user *)arg, sizeof(request)))
 		return -EFAULT;
 
-	count = pin_user_pages_unlocked(request.address, ARRAY_SIZE(pages),
-					pages, 0);
+	count = pin_retry_pages(request.address, ARRAY_SIZE(pages), pages);
 	request.nr_pinned = count;
 	request.second_matches_expected = 0;
 	request.reserved = 0;
 	if (count == ARRAY_SIZE(pages)) {
-		expected_count =
-			pin_user_pages_unlocked(request.address +
-						mm_pte_size(current->mm),
-						1, &expected, 0);
+		expected_count = pin_retry_pages(request.address +
+						 mm_pte_size(current->mm),
+						 1, &expected);
 		if (expected_count == 1)
 			request.second_matches_expected = pages[1] == expected;
 	}

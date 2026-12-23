@@ -11,7 +11,7 @@ include $(src)/../../../p3s_fixture_exports.mk
 obj-m += mremap_pgoff_p3s_module.o
 
 # GUP and iov_iter
-$(eval $(call p3s_export_fixture,gup_retry_p3s_module,pin_user_pages_unlocked))
+$(eval $(call p3s_export_fixture,gup_retry_p3s_module,p3s_gup_4k_remote pin_user_pages_unlocked))
 obj-m += iov_iter_p3s_module.o
 $(eval $(call p3s_export_fixture,fault_in_p3s_module,fault_in_readable fault_in_safe_writeable fault_in_writeable))
 obj-m += vma_address_end_p3s_module.o
