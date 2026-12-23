@@ -7,6 +7,7 @@
 #include <linux/kvm_types.h>
 #include <linux/mm.h>
 #include <vdso/limits.h>
+#include <asm/kvm_pkvm.h>
 #include <asm/page.h>
 #include <asm/pkvm_image.h>
 #include "mem_protect.h"
@@ -26,6 +27,8 @@ struct pkvm_page {
 
 	/* Tracks how many times the page is shared with pKVM. */
 	u16 host_share_hyp_count;
+	/* Tracks how many times the page is shared with a guest VM. */
+	u16 host_share_guest_count;
 };
 
 /*
@@ -91,6 +94,24 @@ static inline void pkvm_set_page_refcounted(struct pkvm_page *p)
 	p->refcount = 1;
 }
 
+static inline bool is_pvmfw(unsigned long phys)
+{
+	return pvmfw_present && (phys >= pvmfw_base) &&
+				(phys < pvmfw_base + pvmfw_size);
+}
+
+static inline bool is_pvmfw_range(unsigned long phys, unsigned long size)
+{
+	return pvmfw_present && (phys >= pvmfw_base) &&
+				(phys + size <= pvmfw_base + pvmfw_size);
+}
+
+static inline bool overlaps_pvmfw(unsigned long phys, unsigned long size)
+{
+	return pvmfw_present && (phys < pvmfw_base + pvmfw_size) &&
+				(phys + size > pvmfw_base);
+}
+
 bool pkvm_find_addr_range(unsigned long phys, struct range *range);
 
 static inline bool is_memory_range(unsigned long phys, unsigned long size)
@@ -126,6 +147,13 @@ static inline bool is_mmio_range(unsigned long phys, unsigned long size)
 		.end = PAGE_ALIGN(phys + size) - 1,
 	};
 	struct range range;
+
+	/*
+	 * pvmfw is reserved in e820 so it is not "normal" memory.
+	 * However it shouldn't be treated as MMIO either.
+	 */
+	if (overlaps_pvmfw(phys, size))
+		return false;
 
 	if (pkvm_find_addr_range(phys, &range))
 		return false;
@@ -163,6 +191,22 @@ static inline void pkvm_clear_memory(void *va, size_t size)
 	 * the previous contents cannot be read via non-coherent DMA.
 	 */
 	clflush_cache_range(va, size);
+}
+
+static inline void memcpy_from_host(void *dst, const void *src, size_t count)
+{
+	while (count--)
+		*(u8 *)dst++ = READ_ONCE(*(const u8 *)src++);
+}
+
+static inline void *pkvm_phys_to_virt(phys_addr_t phys)
+{
+	return __pkvm_va(phys);
+}
+
+static inline phys_addr_t pkvm_virt_to_phys(void *addr)
+{
+	return __pkvm_pa(addr);
 }
 
 static inline phys_addr_t pkvm_host_gpa_to_phys(gpa_t gpa)

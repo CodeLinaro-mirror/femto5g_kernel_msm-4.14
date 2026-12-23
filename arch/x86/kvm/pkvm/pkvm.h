@@ -5,6 +5,9 @@
 #include <linux/kvm_host.h>
 #include <asm/kvm_pkvm.h>
 #include <asm/pkvm_spinlock.h>
+#include <asm/pkvm_trace.h>
+#include "gfp.h"
+#include "pgtable.h"
 
 DECLARE_PER_CPU(struct pkvm_pcpu *, phys_cpu);
 DECLARE_PER_CPU(struct kvm_vcpu *, host_vcpu);
@@ -19,11 +22,17 @@ struct pkvm_vcpu {
 	void *shared_apic_regs;
 	/* Point to the pkvm_vm this pkvm_vcpu belongs to */
 	struct pkvm_vm *pkvm_vm;
+	/* Bitmap of requests for the host to handle */
+	unsigned long reqs_to_host;
+	/* The host emulated MSR error */
+	int host_emulated_msr_err;
 	/*
 	 * The donated structure size, possibly including a vendor specific
 	 * structure wrapping the kvm_vcpu structure (see below).
 	 */
 	size_t size;
+	/* Vmexit perf data on this vcpu */
+	struct vmexit_perf perf;
 	/*
 	 * The struct kvm_vcpu should be the last element. In cases where struct
 	 * kvm_vcpu is wrapped by a vendor specific structure, putting it as the
@@ -54,6 +63,10 @@ struct pkvm_vm {
 	struct pkvm_vcpu *vcpus[KVM_MAX_VCPUS];
 	atomic_t vcpu_refs[KVM_MAX_VCPUS];
 	bool post_init_done;
+	/* Guest MMU (stage-2) page table managed by the hypervisor */
+	struct pkvm_pgtable mmu;
+	struct pkvm_pool mmu_pool;
+	pkvm_spinlock_t mmu_lock;
 	/*
 	 * The struct kvm should be the last element. In cases where struct kvm
 	 * is wrapped by a vendor specific structure, putting it as the last
@@ -84,6 +97,23 @@ struct pkvm_vm {
  * e.g. to disable IA32 emulation.
  */
 #define pkvm_require_protected_apic	true
+
+/**
+ * for_each_pkvm_guest_vcpu - iterate over non-NULL guest vCPUs
+ * @i: loop counter
+ * @_vcpu: struct kvm_vcpu pointer, assigned by macro and guaranteed non-NULL.
+ * @vm: struct pkvm_vm pointer, evaluated multiple times. Don't use expressions.
+ *
+ * Iterates over all vCPUs in the VM, automatically skipping if vCPU pointer is
+ * NULL.
+ */
+#define for_each_pkvm_guest_vcpu(i, _vcpu, vm)							\
+	for ((i) = 0; (i) < (vm)->kvm.created_vcpus &&						\
+		      ({ (_vcpu) = (vm)->vcpus[(i)] ?						\
+				  &(vm)->vcpus[(i)]->vcpu : NULL; true; }); (i)++)		\
+		if (!(_vcpu))									\
+			continue;								\
+		else
 
 static inline struct pkvm_vm *to_pkvm(struct kvm *kvm)
 {
@@ -141,14 +171,59 @@ static inline void pkvm_set_vcpu_outside_guest(struct kvm_vcpu *vcpu)
 	smp_store_mb(vcpu->mode, OUTSIDE_GUEST_MODE);
 }
 
+static inline struct pkvm_vm *pgt_to_pkvm(struct pkvm_pgtable *pgt)
+{
+	return container_of(pgt, struct pkvm_vm, mmu);
+}
+
+static inline struct kvm *pgt_to_kvm(struct pkvm_pgtable *pgt)
+{
+	return &pgt_to_pkvm(pgt)->kvm;
+}
+
+static inline void pkvm_make_req_to_host(int req, struct kvm_vcpu *vcpu)
+{
+	BUILD_BUG_ON(req >= sizeof(to_pkvm_vcpu(vcpu)->reqs_to_host) * 8);
+
+	set_bit(req, &to_pkvm_vcpu(vcpu)->reqs_to_host);
+}
+
+static inline bool pkvm_has_req_to_host(int req, struct kvm_vcpu *vcpu)
+{
+	BUILD_BUG_ON(req >= sizeof(to_pkvm_vcpu(vcpu)->reqs_to_host) * 8);
+
+	return test_bit(req, &to_pkvm_vcpu(vcpu)->reqs_to_host);
+}
+
+static inline bool pkvm_vm_has_pvmfw(struct kvm *kvm)
+{
+	return kvm->arch.pkvm.pvmfw_load_addr != INVALID_GPA;
+}
+
+struct pkvm_x86_ops {
+	void (*update_vcpu_state_from_host)(struct kvm_vcpu *vcpu);
+	void (*share_vcpu_state_with_host)(struct kvm_vcpu *vcpu);
+};
+
 void pkvm_handle_host_hypercall(struct kvm_vcpu *vcpu);
 void pkvm_kick_vcpu(struct kvm_vcpu *vcpu);
 void pkvm_wait_vcpu_kicked_out(struct kvm_vcpu *vcpu);
+void pkvm_handle_init_signal(void);
+void pkvm_udelay(unsigned int usecs);
 int pkvm_x86_vendor_init(struct kvm_x86_init_ops *ops);
 struct pkvm_vm *pkvm_get_vm(int vm_handle);
 void pkvm_put_vm(struct pkvm_vm *pkvm_vm);
 struct pkvm_vcpu *pkvm_get_vcpu(int vm_handle, int vcpu_handle);
 void pkvm_put_vcpu(struct pkvm_vcpu *pkvm_vcpu);
 unsigned long pkvm_pcpu_tss(int cpu);
+int pkvm_start_secondary_vcpu(struct kvm *kvm, u32 apic_id, unsigned long start_ip);
+int pkvm_vcpu_enter_guest(struct kvm_vcpu *vcpu, bool force_immediate_exit,
+			  unsigned long *reqs_to_host);
+void pkvm_x86_ops_init(struct pkvm_x86_ops *ops);
+int pkvm_emulate_hypercall(struct kvm_vcpu *vcpu);
+typedef int (*pkvm_vm_func_t)(struct pkvm_vm *vm, void *arg);
+int pkvm_walk_each_vm(pkvm_vm_func_t func, void *arg);
+int pkvm_refill_memcache(struct pkvm_memcache *mc, unsigned long min_pages,
+			 struct pkvm_memcache *host_mc);
 
 #endif /* __PKVM_X86_PKVM_H */

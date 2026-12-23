@@ -6,6 +6,7 @@
 
 #include <linux/acpi.h>
 #include <linux/cleanup.h>
+#include <linux/dma-buf.h>
 #include <linux/mman.h>
 #include <linux/kvm_host.h>
 #include <linux/interval_tree.h>
@@ -1306,6 +1307,7 @@ int topup_hyp_memcache(struct kvm_hyp_memcache *mc, unsigned long min_pages,
 	return __topup_hyp_memcache(mc, min_pages, hyp_mc_alloc_fn,
 				    kvm_host_pa, mc, order);
 }
+EXPORT_SYMBOL(topup_hyp_memcache);
 
 /* Can't be used with stage-2 memcache. */
 int topup_hyp_memcache_gfp(struct kvm_hyp_memcache *mc, unsigned long min_pages,
@@ -1918,7 +1920,7 @@ static int pkvm_mem_abort_device(struct kvm_vcpu *vcpu, struct kvm_memory_slot *
 
 		device = !pfn_is_map_memory(pfn);
 		if (device) {
-			int ret = kvm_call_hyp_nvhe(__pkvm_host_map_guest_mmio, pfn, gfn);
+			int ret = pkvm_call_hyp_req(__pkvm_host_map_guest_mmio, pfn, gfn);
 			/* Ignore EEXIST as we might have raced with another vCPU. */
 			if (ret && (ret != -EEXIST))
 				return ret;
@@ -1930,117 +1932,6 @@ static int pkvm_mem_abort_device(struct kvm_vcpu *vcpu, struct kvm_memory_slot *
 		gfn++;
 	}
 	return 0;
-}
-
-static int pkvm_pin_user_pages(const struct kvm_s2_fault_desc *s2fd,
-			       struct kvm_s2_fault_vma_info *s2vi)
-{
-	unsigned int flags = FOLL_HWPOISON | FOLL_LONGTERM | FOLL_WRITE;
-	long ret;
-
-	ret = kvm_s2_fault_get_vma_info(s2fd, s2vi);
-	if (ret)
-		return ret;
-
-	ret = pin_user_pages_unlocked(s2fd->hva, 1, &s2vi->page, flags);
-	if (ret == -EHWPOISON) {
-		kvm_send_hwpoison_signal(s2fd->hva, PAGE_SHIFT);
-		return ret;
-	} else if (ret != 1) {
-		return -EFAULT;
-	} else if (!folio_test_swapbacked(page_folio(s2vi->page))) {
-		/*
-		 * We really can't deal with page-cache pages returned by GUP
-		 * because (a) we may trigger writeback of a page for which we
-		 * no longer have access and (b) page_mkclean() won't find the
-		 * stage-2 mapping in the rmap so we can get out-of-whack with
-		 * the filesystem when marking the page dirty during unpinning
-		 * (see cc5095747edf ("ext4: don't BUG if someone dirty pages
-		 * without asking ext4 first")).
-		 *
-		 * Ideally we'd just restrict ourselves to anonymous pages, but
-		 * we also want to allow memfd (i.e. shmem) pages, so check for
-		 * pages backed by swap in the knowledge that the GUP pin will
-		 * prevent try_to_unmap() from succeeding.
-		 */
-		unpin_user_page(s2vi->page);
-		return -EIO;
-	}
-
-	s2vi->pfn = page_to_pfn(s2vi->page);
-
-	ret = transparent_hugepage_adjust(s2fd, &s2vi->pfn, &s2vi->gfn);
-	if (ret < 0) {
-		unpin_user_page(s2vi->page);
-		return ret;
-	}
-
-	s2vi->vma_pagesize = ret;
-
-	return 0;
-}
-
-static int protected_pkvm_mem_abort(const struct kvm_s2_fault_desc *s2fd)
-{
-	struct kvm_s2_fault_vma_info s2vi = {};
-	struct kvm_vcpu *vcpu = s2fd->vcpu;
-	struct kvm_pgtable *pgt = s2fd->mmu->pgt;
-	struct mm_struct *mm = current->mm;
-	struct kvm *kvm = vcpu->kvm;
-	unsigned long unaccount;
-	void *hyp_memcache;
-	u64 size;
-	int ret;
-
-	hyp_memcache = get_mmu_memcache(vcpu);
-	ret = topup_mmu_memcache(s2fd->mmu, hyp_memcache);
-	if (ret)
-		return -ENOMEM;
-
-	ret = pkvm_pin_user_pages(s2fd, &s2vi);
-	if (ret == -EHWPOISON || ret == -EAGAIN)
-		return 0;
-	else if (ret)
-		return ret;
-
-	size = s2vi.vma_pagesize;
-
-	ret = account_locked_vm(mm, size / PAGE_SIZE, true);
-	if (ret)
-		goto unpin;
-
-	kvm_fault_lock(kvm);
-	if (mmu_invalidate_retry(kvm, s2vi.mmu_seq)) {
-		ret = -EAGAIN;
-	} else {
-		ret = pkvm_pgtable_stage2_map(pgt, gfn_to_gpa(s2vi.gfn), size,
-					      __pfn_to_phys(s2vi.pfn), KVM_PGTABLE_PROT_RWX,
-					      hyp_memcache, 0);
-
-		/* undo transparent_hugepage_adjust() and try again */
-		if (ret == -E2BIG) {
-			u64 ipa = ALIGN_DOWN(s2fd->fault_ipa, PAGE_SIZE);
-
-			size = PAGE_SIZE;
-			ret = pkvm_pgtable_stage2_map(pgt, ipa, size,
-						      page_to_phys(s2vi.page),
-						      KVM_PGTABLE_PROT_RWX,
-						      hyp_memcache, 0);
-		}
-	}
-	kvm_fault_unlock(kvm);
-
-	unaccount = (ret ? s2vi.vma_pagesize : s2vi.vma_pagesize - size) / PAGE_SIZE;
-	account_locked_vm(mm, unaccount, false);
-
-unpin:
-	if (ret) {
-		unpin_user_page(s2vi.page);
-		if (ret == -EAGAIN)
-			ret = 0;
-	}
-
-	return ret;
 }
 
 static long __pkvm_align_memslot(struct kvm *kvm, struct kvm_memory_slot *memslot,
@@ -2095,7 +1986,20 @@ static int __pkvm_pin_user_pages(struct kvm *kvm, struct kvm_memory_slot *memslo
 		goto err;
 	}
 
-	/* No page-cache pages: see pkvm_pin_user_pages() */
+	/*
+	 * We really can't deal with page-cache pages returned by GUP
+	 * because (a) we may trigger writeback of a page for which we
+	 * no longer have access and (b) page_mkclean() won't find the
+	 * stage-2 mapping in the rmap so we can get out-of-whack with
+	 * the filesystem when marking the page dirty during unpinning
+	 * (see cc5095747edf ("ext4: don't BUG if someone dirty pages
+	 * without asking ext4 first")).
+	 *
+	 * Ideally we'd just restrict ourselves to anonymous pages, but
+	 * we also want to allow memfd (i.e. shmem) pages, so check for
+	 * pages backed by swap in the knowledge that the GUP pin will
+	 * prevent try_to_unmap() from succeeding.
+	 */
 	for (p = 0; p < nr_pages; p++) {
 		if (!folio_test_swapbacked(page_folio(pages[p]))) {
 			unpin_user_pages(pages, nr_pages);
@@ -2110,6 +2014,56 @@ static int __pkvm_pin_user_pages(struct kvm *kvm, struct kvm_memory_slot *memslo
 err:
 	kvfree(pages);
 	return ret;
+}
+
+static int __pkvm_mem_abort_dmabuf(struct kvm_vcpu *vcpu, struct kvm_memory_slot *memslot,
+				   gfn_t gfn, u64 nr_pages, struct list_head *ppages)
+{
+	unsigned long hva = gfn_to_hva_memslot_prot(memslot, gfn, NULL);
+	struct pkvm_mapping *ppage;
+	struct file *file;
+	struct page *page;
+	bool writable;
+	kvm_pfn_t pfn;
+
+	if (kvm_is_error_hva(hva))
+		return -EFAULT;
+
+	while (nr_pages--) {
+		file = NULL;
+		pfn = ___kvm_faultin_pfn(memslot, gfn, FOLL_WRITE, &writable, &page, &file);
+		if (is_error_pfn(pfn) || !pfn_is_map_memory(pfn)) {
+			if (file)
+				fput(file);
+			kvm_release_page_clean(page);
+			return -EFAULT;
+		}
+
+		if (!writable || !file || !is_dma_buf_file(file)) {
+			if (file)
+				fput(file);
+			kvm_release_page_clean(page);
+			return -EFAULT;
+		}
+
+		ppage = kzalloc(sizeof(*ppage), GFP_KERNEL_ACCOUNT);
+		if (!ppage) {
+			fput(file);
+			kvm_release_page_clean(page);
+			return -ENOMEM;
+		}
+
+		ppage->file = file;
+		ppage->pfn = pfn;
+		ppage->gfn = gfn;
+		ppage->nr_pages = 1;
+		list_add_tail(&ppage->list, ppages);
+
+		gfn++;
+		hva += PAGE_SIZE;
+	}
+
+	return 0;
 }
 
 /*
@@ -2159,9 +2113,12 @@ static int __pkvm_pages_to_ppages(const struct kvm_s2_fault_desc *s2fd, u64 gfn,
 
 		/*
 		 * The sglist donate is all-or-nothing: an entry that is already
-		 * mapped fails the whole batch, so leave it out here.
+		 * mapped fails the whole batch, so leave it out here. Keep the
+		 * faulting page itself so the donate path can report a poisoned
+		 * PTE via __pkvm_vcpu_in_poison_fault.
 		 */
-		if (pkvm_mapping_iter_first(&pgt->pkvm_mappings, ipa, ipa + PAGE_SIZE - 1)) {
+		if ((!s2fd->esr || ipa != ALIGN_DOWN(s2fd->fault_ipa, PAGE_SIZE)) &&
+		    pkvm_mapping_iter_first(&pgt->pkvm_mappings, ipa, ipa + PAGE_SIZE - 1)) {
 			unpin_user_page(page);
 			p++;
 			gfn++;
@@ -2184,6 +2141,7 @@ static int __pkvm_pages_to_ppages(const struct kvm_s2_fault_desc *s2fd, u64 gfn,
 		ppage = list_first_entry(&ppage_prealloc, struct pkvm_mapping, list);
 		list_del_init(&ppage->list);
 
+		ppage->file = NULL;
 		ppage->pfn = pfn;
 		ppage->gfn = map_gfn;
 		ppage->nr_pages = page_size >> PAGE_SHIFT;
@@ -2253,9 +2211,12 @@ static int __pkvm_topup_stage2_memcache(struct kvm_vcpu *vcpu, struct list_head 
 }
 
 
-static int __pkvm_host_donate_guest_sglist(struct kvm_vcpu *vcpu, struct list_head *ppages,
-					   unsigned long mmu_seq)
+static int __pkvm_host_donate_guest_sglist(const struct kvm_s2_fault_desc *s2fd,
+					   struct list_head *ppages,
+					   unsigned long mmu_seq,
+					   struct arm_smccc_res *res)
 {
+	struct kvm_vcpu *vcpu = s2fd->vcpu;
 	struct kvm_pgtable *pgt = vcpu->arch.hw_mmu->pgt;
 	struct kvm *kvm = vcpu->kvm;
 	int ret;
@@ -2293,10 +2254,20 @@ static int __pkvm_host_donate_guest_sglist(struct kvm_vcpu *vcpu, struct list_he
 				hyp_ppage->order = ~((u8)0);
 		}
 
-		ret = kvm_call_hyp_nvhe(__pkvm_host_donate_guest_sglist);
-		/* See __pkvm_host_donate_guest() -EPERM comment */
+		arm_smccc_1_1_hvc(KVM_HOST_SMCCC_FUNC(__pkvm_host_donate_guest_sglist), res);
+		WARN_ON(res->a0 != SMCCC_RET_SUCCESS);
+		ret = res->a1;
+		/*
+		 * Getting -EPERM at this point implies that a page has already
+		 * been mapped (e.g. a concurrent vCPU faulted on an entry in
+		 * this batch) or that the faulting PTE has been poisoned.
+		 */
 		if (ret == -EPERM) {
-			ret = 0;
+			res->a1 = 0;
+			if (s2fd->esr && kvm_call_hyp_nvhe(__pkvm_vcpu_in_poison_fault) > 0)
+				ret = -EFAULT;
+			else
+				ret = 0;
 			break;
 		} else if (ret) {
 			break;
@@ -2322,12 +2293,15 @@ static int __pkvm_host_donate_guest_sglist(struct kvm_vcpu *vcpu, struct list_he
 	return ret;
 }
 
-static int __pkvm_host_donate_guest(struct kvm_vcpu *vcpu, struct list_head *ppages,
+static int __pkvm_host_donate_guest(const struct kvm_s2_fault_desc *s2fd,
+				    struct list_head *ppages,
 				    unsigned long mmu_seq)
 {
+	struct kvm_vcpu *vcpu = s2fd->vcpu;
 	struct kvm_pgtable *pgt = vcpu->arch.hw_mmu->pgt;
 	struct kvm_hyp_memcache *hyp_memcache = &vcpu->arch.stage2_mc;
 	struct pkvm_mapping *ppage, *tmp;
+	struct arm_smccc_res res = { 0 };
 	struct kvm *kvm = vcpu->kvm;
 	int ret = -EINVAL; /* Empty list */
 
@@ -2339,7 +2313,7 @@ static int __pkvm_host_donate_guest(struct kvm_vcpu *vcpu, struct list_head *ppa
 	}
 
 	if (ppages->next != ppages->prev) {
-		ret = __pkvm_host_donate_guest_sglist(vcpu, ppages, mmu_seq);
+		ret = __pkvm_host_donate_guest_sglist(s2fd, ppages, mmu_seq, &res);
 		goto unlock;
 	}
 
@@ -2357,43 +2331,51 @@ static int __pkvm_host_donate_guest(struct kvm_vcpu *vcpu, struct list_head *ppa
 					      KVM_PGTABLE_PROT_RWX,
 					      hyp_memcache, 0);
 
-		/*
-		 * Getting -EPERM at this point implies that the pfn has already been
-		 * mapped. This should only ever happen when two vCPUs faulted on the
-		 * same page, and the current one lost the race to do the mapping...
-		 *
-		 * ...or if we've tried to map a region containing an already mapped
-		 * entry.
-		 */
+		swap(ppage, hyp_memcache->mapping);
+
 		if (ret) {
-			swap(ppage, hyp_memcache->mapping);
 			list_add(&ppage->list, ppages);
 
 			/* A block split since the entry was sized: refault. */
 			if (ret == -E2BIG)
 				ret = -EAGAIN;
-			if (ret != -EPERM)
-				break;
-
-			ret = 0;
 		}
 	}
 
 unlock:
 	write_unlock(&kvm->mmu_lock);
 
-	return ret;
+	/*
+	 * If a hyp_request was pending, it is handled here and the abort path
+	 * will return 0. The vCPU will have to fault again to retry.
+	 */
+	return ret && res.a1 ? __pkvm_handle_smccc_req(&res, NULL) : ret;
 }
 
-static int pkvm_mem_abort(const struct kvm_s2_fault_desc *s2fd, size_t size)
+void pkvm_release_mapping(struct pkvm_mapping *mapping, bool dirty)
+{
+	if (!mapping->file) {
+		struct page *page = pfn_to_page(mapping->pfn);
+
+		if (dirty)
+			unpin_user_pages_dirty_lock(&page, 1, true);
+		else
+			unpin_user_pages(&page, 1);
+	} else {
+		fput(mapping->file);
+	}
+}
+
+static int pkvm_mem_abort(const struct kvm_s2_fault_desc *s2fd,
+			  phys_addr_t ipa, size_t size)
 {
 	struct kvm_memory_slot *memslot = s2fd->memslot;
-	gfn_t gfn = s2fd->fault_ipa >> PAGE_SHIFT;
 	struct mm_struct *mm = current->mm;
 	struct kvm *kvm = s2fd->vcpu->kvm;
+	struct page **pages = NULL;
+	gfn_t gfn = ipa >> PAGE_SHIFT;
 	bool account_dec = false;
 	unsigned long mmu_seq;
-	struct page **pages;
 	LIST_HEAD(ppages);
 	long ret, nr_pages;
 	struct pkvm_mapping *ppage, *tmp;
@@ -2401,7 +2383,7 @@ static int pkvm_mem_abort(const struct kvm_s2_fault_desc *s2fd, size_t size)
 	if (WARN_ON(!kvm_vm_is_protected(kvm)))
 		return -EINVAL;
 
-	if (!PAGE_ALIGNED(size | s2fd->fault_ipa))
+	if (!PAGE_ALIGNED(size | ipa))
 		return -EINVAL;
 
 	nr_pages = __pkvm_align_memslot(kvm, memslot, gfn, size);
@@ -2416,7 +2398,13 @@ static int pkvm_mem_abort(const struct kvm_s2_fault_desc *s2fd, size_t size)
 
 	mmap_read_lock(mm);
 	ret = __pkvm_pin_user_pages(kvm, memslot, gfn, nr_pages, &pages);
-	if (ret) {
+	if (ret == -EREMOTEIO) {
+		mmap_read_unlock(mm);
+		ret = __pkvm_mem_abort_dmabuf(s2fd->vcpu, memslot, gfn, nr_pages, &ppages);
+		if (ret)
+			goto free_ppages;
+		goto topup;
+	} else if (ret) {
 		mmap_read_unlock(mm);
 		return ret == -EHWPOISON ? 0 : ret;
 	}
@@ -2431,6 +2419,7 @@ static int pkvm_mem_abort(const struct kvm_s2_fault_desc *s2fd, size_t size)
 		goto free_pages;
 	}
 
+topup:
 	ret = __pkvm_topup_stage2_memcache(s2fd->vcpu, &ppages);
 	if (ret)
 		goto free_ppages;
@@ -2440,15 +2429,13 @@ static int pkvm_mem_abort(const struct kvm_s2_fault_desc *s2fd, size_t size)
 		goto free_ppages;
 	account_dec = true;
 
-	ret = __pkvm_host_donate_guest(s2fd->vcpu, &ppages, mmu_seq);
+	ret = __pkvm_host_donate_guest(s2fd, &ppages, mmu_seq);
 
 free_ppages:
 	/* Pages left in the list haven't been mapped */
 	list_for_each_entry_safe(ppage, tmp, &ppages, list) {
-		struct page *page = pfn_to_page(ppage->pfn);
-
 		list_del(&ppage->list);
-		unpin_user_pages(&page, 1);
+		pkvm_release_mapping(ppage, false);
 		if (account_dec)
 			account_locked_vm(mm, ppage->nr_pages, false);
 		kfree(ppage);
@@ -2474,7 +2461,7 @@ int pkvm_mem_abort_range(struct kvm_vcpu *vcpu, phys_addr_t fault_ipa, size_t si
 		return -EFAULT;
 	}
 
-	err = pkvm_mem_abort(&s2fd, size);
+	err = pkvm_mem_abort(&s2fd, fault_ipa, size);
 	if (err == -EREMOTEIO) {
 		gfn_t gfn = fault_ipa >> PAGE_SHIFT;
 		gfn_t end = s2fd.memslot->base_gfn + s2fd.memslot->npages;
@@ -2490,22 +2477,17 @@ int pkvm_mem_abort_range(struct kvm_vcpu *vcpu, phys_addr_t fault_ipa, size_t si
 
 static int pkvm_mem_abort_prefault(const struct kvm_s2_fault_desc *s2fd)
 {
-	struct kvm_s2_fault_desc s2fd_prefault = *s2fd;
 	phys_addr_t memslot_start = s2fd->memslot->base_gfn << PAGE_SHIFT;
-	size_t size = (1 << pkvm_prefault) << PAGE_SHIFT;
+	size_t size = PAGE_SIZE << pkvm_prefault;
+	phys_addr_t ipa = ALIGN_DOWN(s2fd->fault_ipa, size);
 
-	if (!pkvm_prefault)
-		return protected_pkvm_mem_abort(s2fd);
-
-	s2fd_prefault.fault_ipa = ALIGN_DOWN(s2fd->fault_ipa, size);
-	if (s2fd_prefault.fault_ipa < memslot_start) {
-		size -= memslot_start - s2fd_prefault.fault_ipa;
-		s2fd_prefault.fault_ipa = memslot_start;
+	if (ipa < memslot_start) {
+		size -= memslot_start - ipa;
+		ipa = memslot_start;
 	}
 
-	return pkvm_mem_abort(&s2fd_prefault, size);
+	return pkvm_mem_abort(s2fd, ipa, size);
 }
-
 
 static short kvm_s2_resolve_vma_size(const struct kvm_s2_fault_desc *s2fd,
 				     struct kvm_s2_fault_vma_info *s2vi,
@@ -3397,6 +3379,24 @@ void kvm_arch_commit_memory_region(struct kvm *kvm,
 	}
 }
 
+static bool pkvm_memslot_has_mappings(struct kvm *kvm,
+				      const struct kvm_memory_slot *slot)
+{
+	struct kvm_pgtable *pgt = kvm->arch.mmu.pgt;
+	phys_addr_t start = slot->base_gfn << PAGE_SHIFT;
+	phys_addr_t end = (slot->base_gfn + slot->npages) << PAGE_SHIFT;
+	bool has_mappings;
+
+	if (!pgt || !slot->npages)
+		return false;
+
+	read_lock(&kvm->mmu_lock);
+	has_mappings = pkvm_mapping_iter_first(&pgt->pkvm_mappings, start, end - 1);
+	read_unlock(&kvm->mmu_lock);
+
+	return has_mappings;
+}
+
 int kvm_arch_prepare_memory_region(struct kvm *kvm,
 				   const struct kvm_memory_slot *old,
 				   struct kvm_memory_slot *new,
@@ -3406,11 +3406,8 @@ int kvm_arch_prepare_memory_region(struct kvm *kvm,
 	int ret = 0;
 
 	if (kvm_vm_is_protected(kvm)) {
-		/* Cannot modify memslots once a pVM has run. */
-		if (pkvm_hyp_vm_is_created(kvm) &&
-		    (change == KVM_MR_DELETE || change == KVM_MR_MOVE)) {
-			return -EPERM;
-		}
+		if (old && pkvm_memslot_has_mappings(kvm, old))
+			return -EBUSY;
 
 		if (new &&
 		    new->flags & (KVM_MEM_LOG_DIRTY_PAGES | KVM_MEM_READONLY)) {
@@ -3478,7 +3475,8 @@ int kvm_arch_prepare_memory_region(struct kvm *kvm,
 			 * Cacheable PFNMAP is allowed only if the hardware
 			 * supports it.
 			 */
-			if (kvm_vma_is_cacheable(vma) && !kvm_supports_cacheable_pfnmap()) {
+			if (kvm_vma_is_cacheable(vma) && !kvm_supports_cacheable_pfnmap() &&
+								!is_dma_buf_file(vma->vm_file)) {
 				ret = -EINVAL;
 				break;
 			}

@@ -6,6 +6,7 @@
 #include "../x86.h"
 #include "early_alloc.h"
 #include "fpu.h"
+#include "gsmi.h"
 #include "init.h"
 #include "lapic.h"
 #include "memory.h"
@@ -18,6 +19,10 @@
  * process.
  */
 const struct pkvm_init_ops *init_ops;
+
+bool pvmfw_present;
+phys_addr_t pvmfw_base;
+phys_addr_t pvmfw_size;
 
 static void *hyp_pgt_base;
 static void *host_pgt_base;
@@ -178,6 +183,22 @@ static int create_hyp_mmu(const struct pkvm_mem_info infos[], int nr_infos)
 	if (ret)
 		return ret;
 
+	if (pvmfw_present) {
+		ret = pkvm_hyp_mmu_map((unsigned long)__pkvm_va(pvmfw_base),
+				       pvmfw_base, pvmfw_size,
+				       (u64)pgprot_val(PAGE_KERNEL_RO));
+		if (ret)
+			return ret;
+	}
+
+	if (pkvm_ramoops_console_size) {
+		ret = pkvm_hyp_mmu_map((unsigned long)__pkvm_va(pkvm_ramoops_console_pa),
+				       pkvm_ramoops_console_pa, pkvm_ramoops_console_size,
+				       (u64)pgprot_val(PAGE_KERNEL));
+		if (ret)
+			return ret;
+	}
+
 	/*
 	 * Load the hypervisor's MMU on this CPU before switching to the pKVM
 	 * buddy allocator, as the latter relies on the pKVM vmemmap mapped in
@@ -241,6 +262,10 @@ static int initialize_global(struct pkvm_mem_info infos[], int nr_infos)
 	 * guest VMs.
 	 */
 	kvm_init_xstate_sizes();
+
+	ret = pkvm_init_gsmi();
+	if (ret)
+		return ret;
 
 	return hyp_global_init ? hyp_global_init() : 0;
 }

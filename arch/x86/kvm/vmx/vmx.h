@@ -292,6 +292,12 @@ struct vcpu_vmx {
 
 	/* ve_info must be page aligned. */
 	struct vmx_ve_information *ve_info;
+
+#ifdef CONFIG_PKVM_INTEL
+	u32 error_code;
+	u32 instr_info;
+	u64 exit_gpa;
+#endif
 };
 
 struct kvm_vmx {
@@ -302,6 +308,9 @@ struct kvm_vmx {
 	gpa_t ept_identity_map_addr;
 	/* Posted Interrupt Descriptor (PID) table for IPI virtualization */
 	u64 *pid_table;
+#ifdef CONFIG_PKVM_INTEL
+	unsigned long *io_bitmap;
+#endif
 };
 
 static __always_inline struct vcpu_vt *to_vt(struct kvm_vcpu *vcpu)

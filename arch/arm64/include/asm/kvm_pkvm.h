@@ -240,18 +240,17 @@ static inline unsigned long hyp_s1_pgtable_pages(void)
 
 static inline unsigned long host_s2_pgtable_pages(void)
 {
-	unsigned long res;
-
 	/*
 	 * Include an extra 16 pages to safely upper-bound the worst case of
 	 * concatenated pgds.
 	 */
-	res = __hyp_pgtable_moveable_regs_pages() + 16;
+	return __hyp_pgtable_moveable_regs_pages() + 16;
+}
 
+static inline unsigned long host_s2_mmio_pgtable_pages(void)
+{
 	/* Allow 1 GiB for non-moveable regions */
-	res += __hyp_pgtable_max_pages(SZ_1G >> PAGE_SHIFT);
-
-	return res;
+	return __hyp_pgtable_max_pages(SZ_1G >> PAGE_SHIFT);
 }
 
 #define KVM_FFA_MBOX_NR_PAGES		1
@@ -327,6 +326,7 @@ struct pkvm_mapping {
 		struct rb_node node;
 		struct list_head list;
 	};
+	struct file *file;
 	u64 gfn;
 	u64 pfn;
 	struct {
@@ -340,6 +340,7 @@ void pkvm_mapping_remove(struct pkvm_mapping *node, struct rb_root_cached *root)
 struct pkvm_mapping *pkvm_mapping_iter_first(struct rb_root_cached *root, u64 start, u64 last);
 struct pkvm_mapping *pkvm_mapping_iter_next(struct pkvm_mapping *node, u64 start, u64 last);
 struct pkvm_mapping *pkvm_mapping_subtree_search(struct pkvm_mapping *node, u64 start, u64 last);
+void pkvm_release_mapping(struct pkvm_mapping *mapping, bool dirty);
 
 static inline size_t pkvm_hyp_req_arg_size(u8 type)
 {
@@ -352,6 +353,8 @@ static inline size_t pkvm_hyp_req_arg_size(u8 type)
 	case PKVM_HYP_REQ_HYP_ALLOC_SELFTEST:
 	case PKVM_HYP_REQ_IOMMU_ALLOC:
 		return sizeof(req->mem);
+	case PKVM_HYP_REQ_MEM_HOST_S2:
+		return 0;
 	default:
 		WARN_ON(1);
 	}
@@ -429,6 +432,12 @@ int __pkvm_handle_smccc_req(struct arm_smccc_res *res, void *arg);
 	} while (!__ret);									\
 	__ret;											\
 })
+
+#ifdef CONFIG_CMA
+int pkvm_host_stage2_topup(void);
+#else
+static inline int pkvm_host_stage2_topup(void) { return -EINVAL; }
+#endif
 
 int pkvm_pgtable_stage2_init(struct kvm_pgtable *pgt, struct kvm_s2_mmu *mmu,
 			     struct kvm_pgtable_mm_ops *mm_ops,

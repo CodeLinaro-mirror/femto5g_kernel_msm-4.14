@@ -28,6 +28,7 @@
 #include <linux/sched/vhost_task.h>
 #include <linux/call_once.h>
 #include <linux/atomic.h>
+#include <linux/interval_tree_generic.h>
 
 #include <asm/apic.h>
 #include <asm/pvclock-abi.h>
@@ -723,14 +724,26 @@ struct pkvm_memcache {
 		u64 nr_pages;
 	} head;
 	unsigned long count;
+#define PKVM_MC_ACCOUNT_PGTABLE_PAGES	BIT(1)
+	unsigned long flags;
 };
 
 struct kvm_pkvm_vm {
 	int handle;
+	struct pkvm_memcache guest_mmu_teardown_mc;
+	struct rb_root_cached mappings;
+
+	gpa_t pvmfw_load_addr;
+	bool finalized;
+	struct mutex finalized_lock;
 };
 
 struct kvm_pkvm_vcpu {
 	int handle;
+	struct pkvm_memcache guest_mmu_memcache;
+
+	/* Used for passing additional parameters in requests from pKVM to host */
+	u64 req_param;
 };
 #endif /* CONFIG_PKVM_X86 */
 
@@ -1554,6 +1567,7 @@ struct kvm_x86_ops {
 	void (*vcpu_reset)(struct kvm_vcpu *vcpu, bool init_event);
 
 	void (*prepare_switch_to_guest)(struct kvm_vcpu *vcpu);
+	void (*prepare_switch_to_host)(struct kvm_vcpu *vcpu);
 	void (*vcpu_load)(struct kvm_vcpu *vcpu, int cpu);
 	void (*vcpu_put)(struct kvm_vcpu *vcpu);
 
@@ -1830,12 +1844,26 @@ extern struct kvm_x86_nested_ops kvm_nested_ops __read_mostly;
 extern bool __read_mostly enable_pkvm;	/* kernel command-line flag */
 extern phys_addr_t pkvm_mem_base;
 extern phys_addr_t pkvm_mem_size;
+extern phys_addr_t pkvm_mem32_base;
+extern phys_addr_t pkvm_mem32_size;
+extern bool pvmfw_present;
+extern phys_addr_t pvmfw_base;
+extern phys_addr_t pvmfw_size;
 void __init pkvm_reserve(void);
 void pkvm_init_debugfs(void);
+void pkvm_create_vm_debugfs(struct kvm *kvm);
+int pkvm_vm_ioctl_enable_cap(struct kvm *kvm, struct kvm_enable_cap *cap);
+void __init pkvm_ramoops_init(void);
+int __init pkvm_gsmi_init(void);
+int kvm_topup_pkvm_memcache(struct pkvm_memcache *mc, unsigned long min_pages);
 void kvm_free_pkvm_memcache(struct pkvm_memcache *mc);
 #else
 #define enable_pkvm		false
 static inline void __init pkvm_reserve(void) {}
+static inline void pkvm_create_vm_debugfs(struct kvm *kvm) {}
+static inline int pkvm_vm_ioctl_enable_cap(struct kvm *kvm, struct kvm_enable_cap *cap)
+{ return -EINVAL; }
+static inline void __init pkvm_ramoops_init(void) {}
 #endif
 
 #ifdef __PKVM_HYP__

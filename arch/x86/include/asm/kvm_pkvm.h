@@ -8,6 +8,7 @@
 #include <linux/mm.h>
 #include <asm/desc.h>
 #include <asm/kvm_para.h>
+#include <asm/pkvm_gsmi.h>
 #include <asm/pkvm_image.h>
 #include <asm/pkvm_redef.h>
 
@@ -52,6 +53,8 @@ struct pkvm_mem_info {
 	unsigned long size;
 	u64 prot;
 };
+
+#define PKVM_HOST_VM_HANDLE	INT_MAX
 
 #define TO_PKVM_HC(f)		CONCATENATE(__pkvm__, f)
 
@@ -125,6 +128,15 @@ union pkvm_hc_data {
 	struct {
 		struct pkvm_memcache memcache;
 	} vcpu_add_fpstate;
+	struct {
+		unsigned long reqs_to_host;
+#define HOST_HANDLE_EXIT			0
+#define HOST_HANDLE_GUESTDBG_SINGLESTEP		1
+#define HOST_INIT_MMU				2
+#define HOST_RESET_MMU				3
+#define HOST_APF_READY				4
+#define HOST_TRIPLE_FAULT			5
+	} vcpu_run;
 	struct {
 		u64 data[PKVM_HC_DATA_MAX_NUM];
 	} raw;
@@ -346,7 +358,26 @@ extern struct fpu_state_config pkvm_sym(fpu_kernel_cfg);
 extern struct fpu_state_config pkvm_sym(fpu_user_cfg);
 DECLARE_STATIC_KEY_FALSE(pkvm_sym(__fpu_state_size_dynamic));
 
-PKVM_DECLARE(void *, pkvm_early_alloc_page, (void));
+extern bool __read_mostly pkvm_sym(enable_apicv);
+extern bool __read_mostly pkvm_sym(enable_ipiv);
+extern bool __read_mostly pkvm_sym(enable_vpid);
+extern bool __read_mostly pkvm_sym(enable_cet);
+
+extern bool pkvm_sym(pvmfw_present);
+extern phys_addr_t pkvm_sym(pvmfw_base);
+extern phys_addr_t pkvm_sym(pvmfw_size);
+
+extern phys_addr_t pkvm_sym(pkvm_ramoops_console_pa);
+extern size_t pkvm_sym(pkvm_ramoops_console_size);
+
+extern bool pkvm_sym(gsmi_present);
+extern u16 pkvm_sym(smi_command_port);
+extern phys_addr_t pkvm_sym(pkvm_gsmi_mem_base);
+extern phys_addr_t pkvm_sym(pkvm_gsmi_mem_size);
+
+extern unsigned long pkvm_sym(kaslr_offset_val);
+
+PKVM_DECLARE(void *, pkvm_early_alloc_page, (struct pkvm_memcache *mc));
 PKVM_DECLARE(void *, pkvm_early_alloc_contig, (unsigned int nr_pages));
 PKVM_DECLARE(void, pkvm_early_alloc_init, (void *virt, unsigned long size));
 PKVM_DECLARE(int, pkvm_setup_per_cpu, (int cpu, unsigned long base,
@@ -536,13 +567,96 @@ pop_pkvm_memcache(struct pkvm_memcache *mc, void *(*to_va)(phys_addr_t phys))
 	return head;
 }
 
+static inline void push_pkvm_memcache_page(struct pkvm_memcache *mc,
+					   void *addr,
+					   phys_addr_t (*to_pa)(void *virt))
+{
+	push_pkvm_memcache(mc, addr, PAGE_SIZE, to_pa);
+}
+
+/* For memcaches containing single-page ranges only. */
+static inline void *pop_pkvm_memcache_page(struct pkvm_memcache *mc,
+					   void *(*to_va)(phys_addr_t phys))
+{
+	if (!mc->count)
+		return NULL;
+
+	if (WARN_ON_ONCE(mc->head.nr_pages != 1))
+		return NULL;
+
+	return to_va(pop_pkvm_memcache(mc, to_va).addr);
+}
+
+/* For memcaches containing single-page ranges only. */
+static inline int topup_pkvm_memcache(struct pkvm_memcache *mc,
+				      unsigned long min_pages,
+				      void *(*alloc_pg)(void *arg),
+				      phys_addr_t (*to_pa)(void *virt),
+				      void *arg)
+{
+	while (mc->count < min_pages) {
+		void *p = alloc_pg(arg);
+
+		if (!p)
+			return -ENOMEM;
+
+		push_pkvm_memcache_page(mc, p, to_pa);
+	}
+
+	return 0;
+}
+
 static inline void free_pkvm_memcache(struct pkvm_memcache *mc,
-				      void (*free)(struct pkvm_page_range range),
-				      void *(*to_va)(phys_addr_t phys))
+				      void (*free)(struct pkvm_page_range range,
+						   void *arg),
+				      void *(*to_va)(phys_addr_t phys),
+				      void *arg)
 {
 	while (mc->count)
-		free(pop_pkvm_memcache(mc, to_va));
+		free(pop_pkvm_memcache(mc, to_va), arg);
 }
+
+static inline void init_pkvm_mmu_memcache(struct pkvm_memcache *mc)
+{
+	memset(mc, 0, sizeof(*mc));
+	mc->flags = PKVM_MC_ACCOUNT_PGTABLE_PAGES;
+}
+
+struct pkvm_mapping {
+	struct rb_node node;
+	gfn_t gfn;
+	kvm_pfn_t pfn;
+	gfn_t nr_pages;
+	gfn_t __subtree_last;	/* Internal member for interval tree */
+
+	struct page *pinned_page;
+};
+
+void pkvm_mapping_insert(struct pkvm_mapping *node,
+			 struct rb_root_cached *root);
+void pkvm_mapping_remove(struct pkvm_mapping *node,
+			 struct rb_root_cached *root);
+struct pkvm_mapping *pkvm_mapping_subtree_search(struct pkvm_mapping *node,
+						 gfn_t start, gfn_t last);
+struct pkvm_mapping *pkvm_mapping_iter_first(struct rb_root_cached *root,
+					     gfn_t start, gfn_t last);
+struct pkvm_mapping *pkvm_mapping_iter_next(struct pkvm_mapping *node,
+					    gfn_t start, gfn_t last);
+
+/*
+ * Iterates the interval tree safely, allowing removing __map node from it
+ * while iterating.
+ * Caution: __start and __end are evaluated multiple times.
+ */
+#define for_each_pkvm_mapping(__kvm, __start, __end, __map)					\
+	for (struct pkvm_mapping *__tmp = pkvm_mapping_iter_first(&(__kvm)->arch.pkvm.mappings,	\
+								  (__start), (__end) - 1);	\
+	     __tmp && ({									\
+				__map = __tmp;							\
+				__tmp = pkvm_mapping_iter_next(__map, (__start), (__end) - 1);	\
+				true;								\
+		       });									\
+	    )
 
 #else /* !CONFIG_PKVM_X86 */
 

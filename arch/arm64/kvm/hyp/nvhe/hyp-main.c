@@ -22,6 +22,7 @@
 #include <asm/kvm_mmu.h>
 
 #include <nvhe/alloc.h>
+#include <nvhe/errno.h>
 #include <nvhe/iommu.h>
 #include <nvhe/ffa.h>
 #include <nvhe/mem_protect.h>
@@ -96,6 +97,9 @@ static int errno_to_smccc(int ret)
 		}
 		break;
 	}
+	case -ENOMEMHOSTS2:
+		req.type = PKVM_HYP_REQ_MEM_HOST_S2;
+		break;
 	}
 
 	pkvm_hyp_req_to_smccc(host_data_ptr(host_ctxt), &req);
@@ -1103,9 +1107,11 @@ DEFINE_KVM_HOST_HCALL(int, __pkvm_host_donate_guest,
 
 	ret = pkvm_refill_memcache(hyp_vcpu);
 	if (ret)
-		return ret;
+		goto out;
 
-	return __pkvm_host_donate_guest(pfn, gfn, nr_pages, hyp_vcpu);
+	ret = __pkvm_host_donate_guest(pfn, gfn, nr_pages, hyp_vcpu);
+out:
+	return errno_to_smccc(ret);
 }
 
 DEFINE_KVM_HOST_HCALL(int, __pkvm_host_share_guest,
@@ -1120,9 +1126,11 @@ DEFINE_KVM_HOST_HCALL(int, __pkvm_host_share_guest,
 
 	ret = pkvm_refill_memcache(hyp_vcpu);
 	if (ret)
-		return ret;
+		goto out;
 
-	return __pkvm_host_share_guest(pfn, gfn, nr_pages, hyp_vcpu, prot);
+	ret = __pkvm_host_share_guest(pfn, gfn, nr_pages, hyp_vcpu, prot);
+out:
+	return errno_to_smccc(ret);
 }
 
 DEFINE_KVM_HOST_HCALL0(int, __pkvm_host_donate_guest_sglist)
@@ -1136,9 +1144,11 @@ DEFINE_KVM_HOST_HCALL0(int, __pkvm_host_donate_guest_sglist)
 
 	ret = pkvm_refill_memcache(hyp_vcpu);
 	if (ret)
-		return ret;
+		goto out;
 
-	return __pkvm_host_donate_sglist_guest(hyp_vcpu);
+	ret = __pkvm_host_donate_sglist_guest(hyp_vcpu);
+out:
+	return errno_to_smccc(ret);
 }
 
 DEFINE_KVM_HOST_HCALL(int, __pkvm_host_unshare_guest,
@@ -1225,9 +1235,11 @@ DEFINE_KVM_HOST_HCALL(int, __pkvm_host_split_guest,
 
 	ret = pkvm_refill_memcache(hyp_vcpu);
 	if (ret)
-		return ret;
+		goto out;
 
-	return __pkvm_host_split_guest(gfn, nr_pages, hyp_vcpu);
+	ret = __pkvm_host_split_guest(gfn, nr_pages, hyp_vcpu);
+out:
+	return errno_to_smccc(ret);
 }
 
 /*
@@ -1338,7 +1350,7 @@ DEFINE_KVM_HOST_HCALL(int, __pkvm_ptdump,
 	case PKVM_PTDUMP_GET_RANGE:
 		return __pkvm_ptdump_get_config(handle, op);
 	case PKVM_PTDUMP_WALK_RANGE:
-		return __pkvm_ptdump_walk_range(handle, kern_hyp_va_host(log));
+		return errno_to_smccc(__pkvm_ptdump_walk_range(handle, kern_hyp_va_host(log)));
 	default:
 		return -EINVAL;
 	}
@@ -1610,6 +1622,9 @@ DEFINE_KVM_HOST_HCALL(int, __pkvm_hyp_topup,
 	case PKVM_TOPUP_HYP_IOMMU:
 		ret = pkvm_iommu_topup(&host_mc);
 		break;
+	case PKVM_TOPUP_HYP_HOSTS2:
+		ret = host_s2_pool_refill(&host_mc);
+		break;
 	case PKVM_TOPUP_HYP_ALLOC_SELFTEST:
 		ret = hyp_alloc_selftest_topup(&host_mc);
 		break;
@@ -1617,8 +1632,17 @@ DEFINE_KVM_HOST_HCALL(int, __pkvm_hyp_topup,
 		ret = -EINVAL;
 	}
 
-	cpu_reg(host_ctxt, 2) = host_mc.head;
-	cpu_reg(host_ctxt, 3) = host_mc.nr_pages;
+	ret = errno_to_smccc(ret);
+
+	/*
+	 * errno_to_smccc() uses X2/X3 to store a pkvm_hyp_req. Luckily here,
+	 * the only request we can get is PKVM_HYP_REQ_MEM_HOST_S2 (arg size 0),
+	 * which only uses X2[7:0]. Pack nr_pages into X2[63:8] and keep head
+	 * (whose low bits hold page order) intact in X3.
+	 */
+	WARN_ON(host_mc.nr_pages >> 56);
+	cpu_reg(host_ctxt, 2) = (cpu_reg(host_ctxt, 2) & 0xff) | (host_mc.nr_pages << 8);
+	cpu_reg(host_ctxt, 3) = host_mc.head;
 
 	return ret;
 }
@@ -1636,6 +1660,9 @@ DEFINE_KVM_HOST_HCALL(int, __pkvm_hyp_reclaim,
 		break;
 	case PKVM_TOPUP_HYP_IOMMU:
 		pkvm_iommu_reclaim(&host_mc, target);
+		break;
+	case PKVM_TOPUP_HYP_HOSTS2:
+		host_s2_pool_reclaim(&host_mc, target);
 		break;
 	case PKVM_TOPUP_HYP_ALLOC_SELFTEST:
 		hyp_alloc_selftest_reclaim(&host_mc, target);
@@ -1658,6 +1685,8 @@ DEFINE_KVM_HOST_HCALL(ulong, __pkvm_hyp_reclaimable,
 		return hyp_alloc_reclaimable();
 	case PKVM_TOPUP_HYP_IOMMU:
 		return pkvm_iommu_reclaimable();
+	case PKVM_TOPUP_HYP_HOSTS2:
+		return host_s2_pool_reclaimable();
 	default:
 		return 0;
 	}
@@ -1713,7 +1742,7 @@ DEFINE_KVM_HOST_HCALL(void, __tracing_write_event,
 DEFINE_KVM_HOST_HCALL(int, __pkvm_sync_ftrace,
 	unsigned long, host_func_pg)
 {
-	return __pkvm_sync_ftrace(host_func_pg);
+	return errno_to_smccc(__pkvm_sync_ftrace(host_func_pg));
 }
 
 DEFINE_KVM_HOST_HCALL0(int, __pkvm_disable_ftrace)
@@ -1948,9 +1977,11 @@ DEFINE_KVM_HOST_HCALL(int, __pkvm_host_map_guest_mmio,
 	/* Top-up our per-vcpu memcache from the host's */
 	ret = pkvm_refill_memcache(hyp_vcpu);
 	if (ret)
-		return ret;
+		goto out;
 
-	return pkvm_host_map_guest_mmio(hyp_vcpu, pfn, gfn);
+	ret = pkvm_host_map_guest_mmio(hyp_vcpu, pfn, gfn);
+out:
+	return errno_to_smccc(ret);
 }
 
 DEFINE_KVM_HOST_HCALL(int, __pkvm_pviommu_attach,

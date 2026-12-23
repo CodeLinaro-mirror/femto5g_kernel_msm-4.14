@@ -143,6 +143,7 @@ enum pkvm_hyp_req_type {
 	PKVM_HYP_REQ_VCPU_MEMCACHE,
 	PKVM_HYP_REQ_MAP,
 	PKVM_HYP_REQ_IOMMU_ALLOC,
+	PKVM_HYP_REQ_MEM_HOST_S2,
 	__PKVM_HYP_REQ_TYPE_MAX,
 };
 
@@ -231,8 +232,9 @@ static inline int __topup_hyp_memcache(struct kvm_hyp_memcache *mc,
 	while (mc->nr_pages < min_pages) {
 		phys_addr_t *p = alloc_fn(arg, order);
 
-		if (!p)
-			return -ENOMEM;
+		if (IS_ERR_OR_NULL(p))
+			return p ? PTR_ERR(p) : -ENOMEM;
+
 		push_hyp_memcache(mc, p, to_pa, order);
 	}
 
