@@ -2148,6 +2148,7 @@
   sysfs_remove_group
   sysfs_remove_link
   sysfs_streq
+  sysfs_update_group
   system_cpucaps
   system_freezable_wq
   system_highpri_wq
