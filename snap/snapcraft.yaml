@@ -33,6 +33,17 @@ confinement: strict
 
 license: "GPL-2.0 AND GPL-3.0 AND CC-BY-SA-4.0"
 
+# Packages of the arch the snap is built for, for cross-building
+# ubuntu-core-initramfs: optee-client-dev is in universe
+package-repositories:
+  - type: apt
+    architectures: [$CRAFT_ARCH_BUILD_FOR]
+    formats: [deb]
+    components: [main, universe]
+    suites: [resolute, resolute-updates, resolute-backports]
+    key-id: F6ECB3762474EDA9D21B7022871920D1991BC93C
+    url: http://ports.ubuntu.com/ubuntu-ports
+
 platforms:
   arm64:
     build-on: [amd64, arm64]
